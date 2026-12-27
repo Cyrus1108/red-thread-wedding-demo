@@ -2,7 +2,7 @@
  * 問檔期整段不動。沒有 JS、減少動態、列印時，內容本來就在那裡。
  * 進場和紅線踩同一個拍子，每秒 24 次一起更新，跟影片一樣（white.js 也用 window.beat）。
  * 交給瀏覽器自己跑的話，每一格都要多交一次畫面，第一次往下滑時會把顯示卡塞滿，紅線和捲動跟著頓。
- * 桌機在首屏閒著時先替每一塊備好一層；手機不先備，層多了滑動會掉格。
+ * 桌機在首屏閒著時先替每一塊備好一層。手機不做進場，內容直接在那裡，手指一動才不會頓。
  */
 (() => {
   'use strict'
@@ -47,7 +47,7 @@
   }
 
   let seen = null
-  if (!still.matches && 'IntersectionObserver' in window) {
+  if (layered && !still.matches && 'IntersectionObserver' in window) {
     seen = new IntersectionObserver(entries => {
       let order = 0
       for (const { target, isIntersecting, boundingClientRect: q } of entries) {
@@ -55,7 +55,6 @@
         // 一次跳很遠、已經在畫面上半或已經捲過去的，直接給看。
         if (q.top < innerHeight * .45) { skip(target); continue }
         waiting.delete(target); seen.unobserve(target)
-        if (!layered) target.style.willChange = 'opacity, transform'
         target.style.transform = `translateY(${FAR}px)`
         running.set(target, { from: performance.now() + Math.min(order++, 6) * 50, off: FAR })
         if (!frame) frame = requestAnimationFrame(step)
@@ -65,7 +64,7 @@
     for (const el of document.querySelectorAll(parts)) {
       if (el.getBoundingClientRect().top < innerHeight) continue
       el.style.opacity = '0'; waiting.add(el); seen.observe(el)
-      if (layered) el.style.willChange = 'opacity, transform'
+      el.style.willChange = 'opacity, transform'
     }
     addEventListener('scroll', () => { if (done.size) settle() }, { passive: true })
     addEventListener('beforeprint', drop)

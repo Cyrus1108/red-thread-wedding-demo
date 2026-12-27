@@ -181,7 +181,7 @@
     const strip = [...lines(get('#stage')), now, ...[...document.querySelectorAll('.controls > *')].map(box)]
     const top = Math.min(film.b, services.y - 40), low = services.y
     const beside = plans.x > list.r // 服務清單和方案左右並排才是桌機走法
-    stacked = !beside
+    stacked = !beside; gone = top
     let hero
     if (beside) {
       // 標語和段落名之間偏左的地方，離標語留一段空白。
@@ -364,7 +364,7 @@
 
   /* ---------- 節奏 ---------- */
   let table = [], starts = [], total = 0, lead = 0
-  let stacked = false, moved = -1e4, drawn = 0
+  let stacked = false, moved = -1e4, drawn = 0, gone = 0
   let at = 0, speed = 0, last = 0, frame = 0, morph = 0, tied = 0, begun = false, page = 0, view = 0, rested = 0
   // 讀到哪個高度，線該有多長。繞圈和橫走的地方攤開成一段捲動距離，不會一下子衝完。
   function chart() {
@@ -470,7 +470,14 @@
     const due = stacked ? now - drawn > 95 : (window.beat?.(now) !== window.beat?.(drawn))
     if (!busy || now - moved > 90 || due) { show(); drawn = now }
     if (at >= total - 1 && tied < TIE && knot.tie.y + 40 < top + view) { tied += dt * 1000; sew(); busy = true }
+    if (stacked && top < 2 && goal - at < 30) prepare() // 線尖已經在畫面下緣外
     if (busy) ask(); else last = 0
+  }
+  // 手機停在首屏時，先把畫面外的線畫到「影片剛離開畫面」本來就該有的長度。
+  // 手指剛動、影片還在畫面上的那一段就不必更新線；這一筆在畫面下方，看不到它出現。
+  function prepare() {
+    const ready = Math.min(want(gone), starts[1] + main[1].goal.length_ * .5)
+    if (at < ready) { at = ready; speed = 0; show() }
   }
 
   function layout() {
