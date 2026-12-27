@@ -1,0 +1,348 @@
+/* 紅線囍事 白色版
+ * 白與奶白的底，一條細紅線。紅色只給線、選中狀態和複製按鈕。
+ * 服務區的版型在 tower.css，問檔期的版型在 inquiry.css，這裡接手顏色。
+ */
+@font-face {
+  font-family: "Noto Serif TC Fallback";
+  src: local("Songti TC"), local("PMingLiU"), local("Microsoft JhengHei"), local("SimSun");
+  ascent-override: 115.1%;
+  descent-override: 28.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Noto Sans TC Fallback";
+  src: local("PingFang TC"), local("Microsoft JhengHei"), local("Heiti TC");
+  ascent-override: 116%;
+  descent-override: 28.8%;
+  line-gap-override: 0%;
+}
+:root {
+  --mast: clamp(68px,7.8svh,76px);
+  --wrap: min(88%,1160px);
+  --edge: max(6%,calc((100% - 1160px) / 2));
+  --white: #fff;
+  --cream: #fbf7ef;
+  --paper: #fbf7ef;
+  --champagne: #f8f1e6;
+  --ink: #3d1820;
+  --muted: #6e4b52;
+  --red: #a3162b;
+  --wine: #97142a;
+  --wine-deep: #7c0f21;
+  --tint: rgb(163 22 43 / .065);
+  --hair: rgb(92 30 42 / .16);
+  --rule: 1px solid var(--hair);
+  --serif: "Noto Serif TC","Noto Serif TC Fallback","Songti TC",PMingLiU,serif;
+  --sans: "Noto Sans TC","Noto Sans TC Fallback","PingFang TC","Microsoft JhengHei",sans-serif;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  scroll-padding-top: var(--mast);
+  scrollbar-width: none;
+}
+body { position: relative; margin: 0; font: 16px/1.8 var(--serif); background: var(--cream); color: var(--ink) }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 4px }
+h1,h2,h3,p { margin: 0 }
+button { cursor: pointer }
+a { text-decoration: none; color: inherit }
+
+/* ---------- 內容層級：在紅線（thread.css）之上 ---------- */
+#stage > *, .menu-wrap, #ask .invitation, #faq, footer .v12-wrap { position: relative; z-index: 1 }
+
+/* ---------- 頁首 ---------- */
+.mast {
+  position: fixed; inset: 0 0 auto; height: var(--mast); z-index: 20;
+  padding: 0 var(--edge); display: flex; justify-content: space-between; align-items: center;
+  background: var(--white);
+}
+.mast a, .brand { display: inline-flex; align-items: center; min-height: 44px; letter-spacing: .12em }
+.brand { font-size: clamp(20px,1.7vw,26px); font-weight: 600; letter-spacing: .2em }
+.mast nav { display: flex; align-items: center; gap: 34px }
+.mast a:not(.cta):hover, footer .brand:hover { text-decoration: underline 1px var(--red); text-underline-offset: .45em }
+.cta { position: relative; isolation: isolate; padding: 0 22px; border: 1px solid var(--red) }
+.cta::before { content: ""; position: absolute; inset: 0; background: var(--tint); opacity: 0; transition: opacity .22s var(--ease); z-index: -1 }
+.cta:hover::before { opacity: 1 }
+
+/* ---------- 影片：桌機橫貫全寬，下方一條白底放字；影片加白底剛好一屏 ---------- */
+#road { background: var(--white) }
+#stage {
+  box-sizing: border-box; height: 100vh; height: 100svh; min-height: 620px;
+  padding: var(--mast) 0 0;
+  display: grid;
+  grid-template-columns:
+    var(--edge)
+    auto
+    minmax(230px,1.85fr)
+    clamp(152px,13.5vw,176px)
+    minmax(24px,0.5fr)
+    auto
+    var(--edge);
+  grid-template-rows: minmax(0,1fr) clamp(88px,10.2svh,106px) clamp(64px,7.4svh,78px);
+  align-items: center;
+}
+#film {
+  grid-column: 1 / -1; grid-row: 1;
+  position: relative; width: 100%; height: 100%; min-height: 0;
+  overflow: hidden; contain: strict; isolation: isolate;
+  background: var(--cream);
+}
+#film article { position: absolute; inset: 0; margin: 0; overflow: hidden; opacity: 0 }
+#film article.is-current, #film article.is-fading { will-change: opacity }
+#film article.is-current, #stage:not([data-scene]) #door { opacity: 1 }
+#film picture { display: contents }
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  #film article:not(#door) img { display: none }
+}
+#film img, #film video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: var(--focus-x,50%) var(--focus-y,40%);
+}
+#door { --focus-x: 60%; --focus-y: 38% }
+#seat { --focus-x: 50%; --focus-y: 40% }
+#toast { --focus-x: 62%; --focus-y: 34% }
+#bye { --focus-x: 62%; --focus-y: 40% }
+#film h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+/* 標語、段落名、控制項都在下方白底，標語與段落名之間留出乾淨空白給紅線走。 */
+.opening {
+  grid-column: 2; grid-row: 2 / 4; align-self: center; margin: 0;
+  font: 400 clamp(32px,calc(14px + 2vw),54px)/1.25 var(--serif); letter-spacing: .06em; white-space: nowrap;
+}
+.now { grid-column: 4; grid-row: 2 / 4; align-self: center }
+.clock { display: grid; font: 400 20px/1.35 var(--serif); letter-spacing: .1em }
+.clock span { grid-area: 1/1; opacity: 0; transition: opacity .45s var(--ease) }
+.clock small { display: block; font-size: 14px; line-height: 1.5; letter-spacing: .1em; color: var(--muted) }
+#stage:not([data-scene]) .at-door, [data-scene=door] .at-door, [data-scene=seat] .at-seat,
+[data-scene=toast] .at-toast, [data-scene=bye] .at-bye { opacity: 1 }
+.journey { display: flex; gap: 8px; margin-top: 10px }
+.journey i { position: relative; flex: 1; height: 2px; background: rgb(92 30 42 / .14); overflow: hidden }
+.journey i::after { content: ""; position: absolute; inset: 0; background: var(--red); opacity: 0; transition: opacity .45s var(--ease) }
+.journey .passed::after { opacity: .42 }
+.journey .current::after, #stage:not([data-scene]) .journey i:first-child::after { opacity: 1 }
+.controls {
+  grid-column: 6; grid-row: 2; align-self: end;
+  display: flex; justify-content: flex-end; align-items: center; gap: clamp(22px,2.4vw,34px); margin: 0;
+}
+.down, #pause {
+  display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; padding: 0;
+  font: 500 16px var(--serif); letter-spacing: .1em; color: var(--ink); background: none; border: 0; white-space: nowrap;
+}
+#road:not(.live) #pause { visibility: hidden }
+:is(.down,#pause):hover { text-decoration: underline 1px var(--red); text-underline-offset: .45em }
+.down::after {
+  content: ""; margin: -5px 3px 0 12px; width: 8px; height: 8px;
+  border: solid var(--red); border-width: 0 1.3px 1.3px 0; transform: rotate(45deg);
+}
+.credit {
+  grid-column: 6; grid-row: 3; align-self: start; justify-self: end; margin: 4px 0 0;
+  font: 14px/1.5 var(--sans); letter-spacing: .04em; color: var(--muted); white-space: nowrap;
+}
+
+/* ---------- 服務與方案 ---------- */
+#services.menu-section {
+  --svc-ivory: var(--ink);
+  --svc-ivory-soft: var(--muted);
+  --svc-gold: var(--red);
+  --svc-gold-bright: var(--red);
+  --svc-gold-line: var(--hair);
+  background: var(--cream);
+}
+#services.menu-section::before { display: none }
+.menu-list { border-top-color: var(--hair); background: rgb(255 255 255 / .34) }
+.menu-item { border-bottom-color: rgb(92 30 42 / .12) }
+.menu-row::after { background: rgb(255 255 255 / .46) }
+.menu-row::before { background: rgb(163 22 43 / .068); border-left: 2px solid var(--red) }
+.menu-row.is-checked:hover::after, .menu-row:has(.menu-input:checked):hover::after { opacity: .28 }
+.menu-diamond { border-color: rgb(163 22 43 / .5) }
+.menu-name { color: var(--ink) }
+.menu-desc, .menu-row:hover .menu-desc { color: var(--muted) }
+.menu-row:hover .menu-name { color: var(--ink) }
+.menu-row.is-checked .menu-name, .menu-row:has(.menu-input:checked) .menu-name { color: var(--red) }
+.menu-row.is-checked .menu-desc, .menu-row:has(.menu-input:checked) .menu-desc { color: var(--ink) }
+@media (min-width: 521px) { .menu-row { grid-template-columns: 14px 6.6em minmax(0,1fr) } }
+
+.menu-plan {
+  border: 1px solid rgb(92 30 42 / .16);
+  background: rgb(255 255 255 / .46);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .6);
+}
+.menu-plan::before { border: 1.5px solid var(--red); background: rgb(163 22 43 / .068) }
+.menu-plan-top { border-bottom-color: rgb(92 30 42 / .13) }
+.menu-plan.is-recommended h3 { color: var(--ink) }
+.menu-plan-badge { background: var(--red); border-color: var(--red); color: #fff }
+.menu-plan-price { color: var(--ink) }
+.menu-plan-row dt, .menu-plans-note { color: var(--muted) }
+.menu-day-only { border: 0; background: none; color: var(--muted) }
+.menu-day-link { color: var(--red) }
+.menu-day-link:hover { opacity: .76 }
+.menu-match-bar { border: 1px solid var(--red); background: rgb(255 255 255 / .56); color: var(--red) }
+html:not(.js) .menu-input { accent-color: var(--red) }
+
+/* ---------- 問問檔期：尺寸與紅色版相同，只換顏色 ---------- */
+#ask { background: var(--white); color: var(--ink); padding-block: clamp(44px,6svh,72px) }
+#ask .invitation, #faq, footer .v12-wrap { width: var(--wrap) }
+#ask .card { background: none; box-shadow: none; padding: 0; border-radius: 0 }
+#ask .ask-head { margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--hair) }
+#ask h2, #faq h2 { font: 500 clamp(36px,4vw,62px)/1.4 var(--serif); letter-spacing: .16em }
+#ask #choice-hint { color: var(--muted); letter-spacing: .08em }
+#ask #skip { color: var(--ink); border-color: var(--red); font-size: 16px }
+#ask #skip:hover { background: transparent; text-decoration: underline }
+#ask #choices { padding-top: 6px; color: var(--ink) }
+#ask #choices legend { font-size: 23px; letter-spacing: .13em }
+#ask .number { font: italic 21px Georgia,serif; color: inherit }
+#ask #choices :is(.dates,.cities,.topics) button {
+  color: var(--ink); background: transparent; border-radius: 0;
+  box-shadow: none; border: 1px solid rgb(92 30 42 / .3); font-size: 16px; padding-inline: 12px;
+}
+#ask #choices :is(.dates,.cities,.topics) button[aria-pressed=false]:hover {
+  color: var(--ink); background: var(--cream); border-color: var(--red); box-shadow: none;
+}
+#ask #choices :is(.dates,.cities,.topics) button[aria-pressed=true],
+#ask .month-cell[aria-pressed=true], #ask .cal-day[aria-pressed=true] {
+  color: var(--red); background: rgb(163 22 43 / .075); border-color: var(--red); box-shadow: inset 0 0 0 .5px var(--red);
+}
+#ask #choices :is(.dates,.cities,.topics) button[aria-pressed=true] { text-underline-offset: .3em; text-decoration-thickness: 1px }
+#ask .picker { color: var(--ink); background: var(--cream); border-radius: 0 }
+#ask #error { color: var(--red) }
+.ask-services { border-top-color: var(--hair) }
+.ask-services-label { color: var(--muted) }
+.ask-service-tag { color: var(--ink); border-color: rgb(163 22 43 / .45) }
+#ask .ask-services-link { color: var(--ink); border-bottom-color: var(--red) }
+#ask .ask-services-link:hover { color: var(--red); border-bottom-color: var(--red) }
+#ask .draft-toast { color: var(--ink); background: var(--white); border-color: var(--red); box-shadow: 0 6px 24px rgb(61 24 32 / .14) }
+.draft-toast-go { color: var(--red) }
+
+#ask :is([data-test=regenerate],#undo,#reset,#revise) { color: var(--ink); text-decoration-color: var(--red) }
+#ask #message {
+  position: relative; padding: clamp(30px,3.2vw,52px); color: var(--ink);
+  background: #fdf9f1; border: 0; box-shadow: 0 18px 48px rgb(92 40 36 / .13);
+}
+.paper-edge { position: absolute; inset: 12px; border: 1px solid rgb(163 22 43 / .42); outline: 1px solid rgb(163 22 43 / .16); outline-offset: 4px; pointer-events: none }
+.paper-edge::before,.paper-edge::after {
+  content: ""; position: absolute; inset: -4px auto auto -4px; width: 14px; height: 14px;
+  border: solid var(--red); border-width: 1px 0 0 1px;
+}
+.paper-edge::after { inset: auto -4px -4px auto; transform: rotate(180deg) }
+#ask #arrival { margin: 0 auto; font-size: 26px; letter-spacing: .25em; color: var(--ink) }
+#arrival::before { content: '囍'; display: block; font-size: 42px; text-align: center; line-height: 1.4; margin-bottom: 6px; color: var(--red) }
+#ask #draft,.draft-mirror {
+  border-radius: 0; background: transparent; font: 500 17px/2 var(--serif);
+  border: 0; padding: 8px 0; letter-spacing: .05em;
+}
+#ask .draft-box { margin: 18px 0; background: repeating-linear-gradient(transparent 0 33px,rgb(114 37 50 / .16) 33px 34px) 0 8px }
+#ask .draft-box.is-animating #draft { color: transparent }
+#ask .primary { border-radius: 0; letter-spacing: .2em; background: var(--red); color: #fff; font: 500 18px var(--serif) }
+#ask .primary.copied,#ask .primary.copied:hover { color: var(--red); background: transparent; border: 1px solid var(--red) }
+#ask #copy-note { text-align: center; font-size: 14px }
+#ask .seal { display: none; position: absolute; right: 10%; top: 32px; color: var(--red); border: 3px double; font: 700 42px/1.13 var(--serif); padding: 2px 4px; transform: rotate(-9deg); border-radius: 4px }
+#ask .copied ~ .seal { display: block }
+@media (prefers-reduced-motion: no-preference) {
+  #ask .copied ~ .seal { animation: imprint 235ms both }
+}
+@keyframes imprint {
+  0% { opacity: 0; transform: scale(2.3) rotate(-15deg) }
+  52% { opacity: 1; transform: scale(.88) rotate(-9deg) }
+  75% { transform: scale(1.05) rotate(-9deg) }
+}
+
+/* ---------- 常見問題與頁尾 ---------- */
+#faq { margin-inline: auto; padding-block: clamp(62px,9vw,135px); display: grid; grid-template-columns: 1fr 1.7fr; gap: 0 5vw }
+#faq h2 { grid-row: 1/span 6 }
+#faq details { grid-column: 2; border-top: var(--rule); padding-block: 8px }
+#faq details:last-child { border-bottom: var(--rule) }
+#faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; font: 500 clamp(18px,1.8vw,26px)/1.6 var(--serif); min-height: 60px }
+#faq summary::-webkit-details-marker { display: none }
+#faq summary::after { content: '＋'; font-weight: 400; color: var(--red) }
+#faq [open] summary::after { content: '−' }
+#faq details p { max-width: 36em; color: var(--muted); margin: 6px 0 12px }
+#faq a { color: var(--ink); text-decoration: underline 1px var(--red); text-underline-offset: .4em }
+#faq a:hover { color: var(--red) }
+#faq details > a { display: inline-flex; min-height: 44px; align-items: center; margin-bottom: 12px }
+footer { padding: 42px 0; font-size: 14px; background: var(--white) }
+footer .v12-wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px }
+footer .v12-wrap > span { color: var(--muted) }
+
+/* ---------- 平板與手機（<= 960 或直式）：滿版影片在上，字在下面的白底 ---------- */
+@media (max-width: 960px), (max-aspect-ratio: 1/1) {
+  :root { --mast: 60px }
+  .mast { white-space: nowrap }
+  .mast nav { gap: clamp(9px,3.7vw,18px) }
+  .mast nav a { font-size: 16px; letter-spacing: .035em }
+  .mast .brand { font-size: clamp(17px,5vw,20px); letter-spacing: .12em }
+  .mast .cta { padding-inline: 12px }
+  #stage {
+    height: 100vh; height: 100svh; min-height: 600px;
+    padding: var(--mast) 0 0;
+    grid-template-columns: var(--edge) minmax(0,1fr) var(--edge);
+    grid-template-rows: minmax(260px,min(60svh,calc(100svh - var(--mast) - 246px))) auto auto auto minmax(auto,1fr);
+    align-items: start;
+    align-content: start;
+  }
+  #film { grid-column: 1 / -1; grid-row: 1; height: 100% }
+  .opening {
+    grid-column: 2; grid-row: 2; align-self: start; justify-self: start;
+    margin-top: clamp(14px,2.2svh,22px);
+    font-size: clamp(29px,8.2vw,36px); line-height: 1.32; letter-spacing: .06em;
+  }
+  .now { grid-column: 2; grid-row: 3; align-self: start; width: 58%; margin-top: clamp(10px,1.8svh,16px) }
+  .clock { font-size: 20px; line-height: 1.35; white-space: nowrap }
+  .clock small { display: inline; margin-right: 10px; font-size: 14px }
+  .journey { margin-top: 8px }
+  .controls { grid-column: 2; grid-row: 4; align-self: start; justify-content: flex-start; gap: 32px; margin: clamp(6px,1.4svh,12px) 0 0 }
+  .credit { grid-column: 2; grid-row: 5; align-self: end; justify-self: start; margin: clamp(6px,1svh,12px) 0 clamp(14px,2svh,20px); font-size: 14px }
+}
+@media (max-width: 960px) { .menu-plans-note { padding-right: 18px } }
+@media (max-width: 899px) {
+  :root {
+    --wrap: min(640px,calc(100% - 36px));
+    --edge: max(18px,calc((100% - 640px) / 2));
+  }
+  #ask .ask-head { margin-bottom: 20px; align-items: start; position: relative }
+  #ask #skip { position: absolute; right: 0; top: 0; font-size: 16px }
+  #ask #choices :is(.dates,.cities,.topics) button { padding-inline: 8px }
+  #ask #message { padding: 30px 26px }
+  #ask .seal { right: 8%; font-size: 32px }
+  #ask .picker { padding-inline: 2px }
+  #faq { display: block }
+  #faq h2 { margin-bottom: 26px }
+  footer { padding-top: 84px }
+  footer .v12-wrap { flex-direction: column; text-align: center; text-wrap: balance }
+}
+@media (max-width: 380px) {
+  .menu-plan-badge { padding-inline: 6px; letter-spacing: .02em }
+  .menu-plan-top { column-gap: 6px }
+  .menu-plan-price { font-size: 16.5px }
+}
+.menu-match-text, #plans-match-text { text-wrap: balance }
+@media (max-width: 335px) {
+  .mast .cta { padding-inline: 7px }
+  .mast nav { gap: 8px }
+}
+
+/* ---------- 減少動態：四張照片一次看完，線直接在那裡 ---------- */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .cta::before, .clock span, .journey i::after { transition: none }
+  #road:not(.live) #stage {
+    height: auto; min-height: 0;
+    padding: calc(var(--mast) + 24px) var(--edge) 32px;
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-rows: auto auto auto;
+    gap: 18px clamp(12px,2vw,24px);
+    align-items: end;
+  }
+  #road:not(.live) .opening { grid-column: 1; grid-row: 1; margin: 0 }
+  #road:not(.live) .controls { grid-column: 2; grid-row: 1; margin: 0; justify-content: flex-end }
+  #road:not(.live) #film {
+    grid-column: 1 / -1; grid-row: 2;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px;
+    background: none; overflow: visible; contain: none;
+  }
+  #road:not(.live) #film article { position: static; opacity: 1; overflow: visible; will-change: auto }
+  #road:not(.live) #film img { position: static; display: block; width: 100%; height: auto; aspect-ratio: 16/10 }
+  #road:not(.live) #film h2 { position: static; width: auto; height: auto; clip-path: none; font: 400 clamp(17px,1.5vw,22px)/1.5 var(--serif); letter-spacing: .1em; margin-top: 6px }
+  #road:not(.live) #film h2 small { font-size: clamp(14px,1.1vw,16px); margin-right: 10px; color: var(--muted) }
+  #road:not(.live) .credit { grid-column: 1 / -1; grid-row: 3; justify-self: end; margin: 0 }
+  #road:not(.live) :is(.now,#pause) { display: none }
+}
+@media (max-width: 520px) and (prefers-reduced-motion: reduce), (max-width: 520px) and (scripting: none) {
+  #road:not(.live) #film { gap: 14px 12px }
+  #road:not(.live) #film h2 small { display: block; margin-right: 0 }
+}

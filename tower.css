@@ -1,0 +1,602 @@
+/* 紅線囍事 V14 — 服務勾選與方案（喜宴菜單版）
+ * 深酒紅、金、襯線標題，無白框卡片、無圖示、無膠囊按鈕。
+ * 動畫嚴格只動 opacity 與 transform，時長 280ms，曲線 cubic-bezier(.2,.8,.2,1)，減少動態時直接切換。
+ */
+
+#services.menu-section {
+  --svc-ivory: #fbf3e6;
+  --svc-ivory-soft: rgba(251, 243, 230, 0.78);
+  --svc-gold: #e9c98a;
+  --svc-gold-bright: #f7e4b6;
+  --svc-gold-line: rgba(233, 201, 138, 0.24);
+  --svc-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: relative;
+  color: var(--svc-ivory);
+  padding-block: clamp(22px, 2.8svh, 36px) clamp(28px, 3.8svh, 48px);
+  background:
+    radial-gradient(58% 52% at 24% 40%, rgba(128, 18, 36, 0.30), transparent 72%),
+    radial-gradient(48% 46% at 80% 34%, rgba(233, 201, 138, 0.055), transparent 68%),
+    linear-gradient(180deg, #1b0308 0%, #31050d 45%, #23040a 100%);
+}
+
+#services.menu-section::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(233, 201, 138, 0.38), transparent);
+  pointer-events: none;
+}
+
+.menu-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.menu-wrap {
+  width: var(--wrap, min(88%, 1160px));
+  margin-inline: auto;
+}
+
+/* ==================== HEADING ==================== */
+.menu-head {
+  text-align: left;
+  margin-bottom: clamp(16px, 2.2svh, 24px);
+}
+
+.menu-head h2 {
+  margin: 0 0 4px;
+  font-family: var(--serif, "Noto Serif TC", "Songti TC", PMingLiU, serif);
+  font-weight: 500;
+  font-size: clamp(36px, 4vw, 62px);
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  color: var(--svc-ivory);
+}
+
+.menu-title-tail {
+  white-space: nowrap;
+}
+
+.menu-head p {
+  margin: 0;
+  font-family: var(--serif, "Noto Serif TC", "Songti TC", PMingLiU, serif);
+  font-size: 16px;
+  line-height: 1.8;
+  letter-spacing: 0.08em;
+  color: var(--svc-ivory-soft);
+}
+
+/* ==================== TWO-COLUMN BANQUET MENU GRID ==================== */
+.menu-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 3.2vw, 44px);
+  align-items: stretch;
+}
+
+.menu-left,
+.menu-plans {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ==================== LEFT: 7-ITEM HORIZONTAL SERVICE MENU ==================== */
+.menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  border-top: 1px solid rgba(233, 201, 138, 0.22);
+}
+
+.menu-item {
+  display: flex;
+  border-bottom: 1px solid rgba(233, 201, 138, 0.14);
+}
+
+.menu-row {
+  flex: 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px 6.6em minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  padding: 11px 14px 11px 16px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Hover veil (distinct from selected — quiet faint sheen, no gold bar, no filled diamond) */
+.menu-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(251, 243, 230, 0.045);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms var(--svc-ease);
+}
+
+/* Selected state layer: faint warm gold wash + crisp thin left gold line */
+.menu-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(233, 201, 138, 0.14), rgba(233, 201, 138, 0.05) 68%, rgba(233, 201, 138, 0.02));
+  border-left: 3px solid var(--svc-gold-bright);
+  opacity: 0;
+  transform: scaleY(0.72);
+  transform-origin: left center;
+  pointer-events: none;
+  transition: opacity 280ms var(--svc-ease), transform 280ms var(--svc-ease);
+}
+
+.menu-row:hover::after {
+  opacity: 1;
+}
+
+.menu-row.is-checked::before,
+.menu-row:has(.menu-input:checked)::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.menu-row.is-checked:hover::after,
+.menu-row:has(.menu-input:checked):hover::after {
+  opacity: 0.45;
+}
+
+.menu-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+#services .menu-input:focus {
+  outline: none;
+}
+
+#services .menu-row:has(.menu-input:focus-visible) {
+  outline: 2px solid var(--svc-gold);
+  outline-offset: -2px;
+}
+
+/* Diamond marker ◇ -> solid gold ◆ */
+.menu-diamond {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  border: 1px solid rgba(233, 201, 138, 0.56);
+  transform: rotate(45deg);
+  justify-self: center;
+}
+
+.menu-diamond::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: var(--svc-gold-bright);
+  opacity: 0;
+  transform: scale(0.35);
+  transition: opacity 280ms var(--svc-ease), transform 280ms var(--svc-ease);
+}
+
+.menu-row:hover .menu-diamond {
+  border-color: var(--svc-gold);
+}
+
+.menu-row.is-checked .menu-diamond,
+.menu-row:has(.menu-input:checked) .menu-diamond {
+  border-color: var(--svc-gold-bright);
+}
+
+.menu-row.is-checked .menu-diamond::after,
+.menu-row:has(.menu-input:checked) .menu-diamond::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.menu-name {
+  position: relative;
+  z-index: 1;
+  font-family: var(--serif, "Noto Serif TC", "Songti TC", PMingLiU, serif);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  color: rgba(251, 243, 230, 0.90);
+  white-space: nowrap;
+}
+
+.menu-desc {
+  position: relative;
+  z-index: 1;
+  font-family: var(--sans, "Noto Sans TC", "Microsoft JhengHei", sans-serif);
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgba(251, 243, 230, 0.72);
+}
+
+.menu-row:hover .menu-name {
+  color: var(--svc-ivory);
+}
+
+.menu-row:hover .menu-desc {
+  color: rgba(251, 243, 230, 0.84);
+}
+
+.menu-row.is-checked .menu-name,
+.menu-row:has(.menu-input:checked) .menu-name {
+  color: var(--svc-gold-bright);
+}
+
+.menu-row.is-checked .menu-desc,
+.menu-row:has(.menu-input:checked) .menu-desc {
+  color: var(--svc-ivory);
+}
+
+/* Mobile-only summary bar right below the 7-item list */
+.menu-match-bar {
+  display: none;
+}
+
+/* ==================== RIGHT: 3 PLANS (PRICE ALWAYS VISIBLE) ==================== */
+.menu-left-foot {
+  position: relative;
+  min-height: 24px;
+}
+
+.menu-day-only {
+  position: absolute;
+  inset: 0 0 auto auto;
+  margin: 0;
+  color: var(--svc-ivory-soft);
+  font-family: var(--sans, "Noto Sans TC", "Microsoft JhengHei", sans-serif);
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: 0.03em;
+  text-align: right;
+  white-space: nowrap;
+  animation: menu-slot-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.menu-day-link {
+  color: var(--svc-gold-bright);
+  text-decoration: underline 1px currentColor;
+  text-underline-offset: 0.28em;
+  padding-block: 6px;
+}
+
+@keyframes menu-slot-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.menu-plan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.menu-plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 13px 16px;
+  border: 1px solid var(--svc-gold-line);
+  border-left: 2px solid rgba(233, 201, 138, 0.34);
+  background: linear-gradient(115deg, rgba(24, 3, 8, 0.56), rgba(46, 7, 15, 0.28));
+}
+
+/* Recommended highlight overlay (opacity-only unified fade, zero bounce) */
+.menu-plan::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--svc-gold);
+  border-left: 3px solid var(--svc-gold-bright);
+  background: linear-gradient(115deg, rgba(96, 16, 28, 0.76), rgba(162, 102, 32, 0.24));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-plan.is-recommended::before {
+  opacity: 1;
+}
+
+.menu-plan-top,
+.menu-plan-meta {
+  position: relative;
+  z-index: 1;
+}
+
+.menu-plan-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 9px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(233, 201, 138, 0.16);
+}
+
+.menu-plan-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.menu-plan h3 {
+  margin: 0;
+  font-family: var(--serif, "Noto Serif TC", "Songti TC", PMingLiU, serif);
+  font-weight: 500;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  color: var(--svc-ivory);
+}
+
+.menu-plan.is-recommended h3 {
+  color: var(--svc-gold-bright);
+}
+
+.menu-plan-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border: 1px solid var(--svc-gold);
+  color: var(--svc-gold-bright);
+  background: rgba(233, 201, 138, 0.12);
+  font-size: 14px;
+  line-height: 1.35;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-plan.is-recommended .menu-plan-badge {
+  opacity: 1;
+}
+
+.menu-plan-price {
+  font-family: Georgia, var(--serif, "Noto Serif TC", serif);
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--svc-gold-bright);
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+}
+
+.menu-plan-meta {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.menu-plan-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.menu-term {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.menu-plan-row dt {
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: rgba(233, 201, 138, 0.78);
+  white-space: nowrap;
+}
+
+.menu-plan-row dd {
+  margin: 0;
+  font-family: var(--sans, "Noto Sans TC", "Microsoft JhengHei", sans-serif);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--svc-ivory);
+  text-wrap: pretty;
+}
+
+.menu-plans-note {
+  display: block;
+  min-height: 24px;
+  font-family: var(--sans, "Noto Sans TC", "Microsoft JhengHei", sans-serif);
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(251, 243, 230, 0.68);
+}
+
+/* ==================== NO-JS GRACEFUL FALLBACK ==================== */
+html:not(.js) .menu-input {
+  position: static;
+  width: 18px;
+  height: 18px;
+  opacity: 1;
+  accent-color: #e9c98a;
+}
+
+html:not(.js) .menu-diamond {
+  display: none;
+}
+
+/* ==================== REDUCED MOTION ==================== */
+@media (prefers-reduced-motion: reduce) {
+  .menu-row::before,
+  .menu-row::after,
+  .menu-diamond::after,
+  .menu-plan::before,
+  .menu-plan-badge,
+  .menu-day-only {
+    transition: none !important;
+    animation: none !important;
+  }
+  .menu-row::before,
+  .menu-diamond::after,
+  .menu-plan-badge {
+    transform: none !important;
+  }
+}
+
+/* ==================== DESKTOP 1280x720 SINGLE-SCREEN FIT ==================== */
+@media (min-width: 961px) and (max-height: 780px) {
+  #services.menu-section {
+    padding-block: 14px 20px;
+  }
+  .menu-head {
+    margin-bottom: 12px;
+  }
+  .menu-row {
+    min-height: 52px;
+    padding-block: 8px;
+  }
+  .menu-plan-list {
+    gap: 8px;
+  }
+  .menu-plan {
+    padding: 10px 16px;
+  }
+  .menu-plan-top {
+    margin-bottom: 5px;
+    padding-bottom: 4px;
+  }
+}
+
+/* ==================== TABLET & MOBILE (<= 960px) ==================== */
+@media (max-width: 960px) {
+  .menu-grid {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 24px;
+  }
+  .menu-left,
+  .menu-plans {
+    display: block;
+  }
+  .menu-list,
+  .menu-plan-list {
+    display: grid;
+    grid-template-rows: none;
+  }
+  .menu-plans-note {
+    margin-top: 12px;
+    min-height: 0;
+  }
+
+  .menu-match-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 46px;
+    margin-top: 12px;
+    padding: 8px 14px;
+    border: 1px solid var(--svc-gold);
+    border-left: 3px solid var(--svc-gold-bright);
+    background: linear-gradient(115deg, rgba(84, 14, 24, 0.80), rgba(140, 86, 26, 0.24));
+    color: var(--svc-gold-bright);
+    font-family: var(--serif, "Noto Serif TC", "Songti TC", PMingLiU, serif);
+    font-size: 16px;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+  }
+
+  .menu-match-bar[hidden] {
+    display: none;
+  }
+
+  .menu-match-arrow {
+    flex: none;
+    color: var(--svc-gold);
+  }
+
+  /* 手機清單下緣已經說過這句，桌面左欄小字不重複顯示 */
+  #services .menu-left-foot { display: none }
+}
+
+@media (max-width: 520px) {
+  #services.menu-section {
+    padding-block: 24px 36px;
+  }
+  .menu-head {
+    margin-bottom: 16px;
+  }
+  .menu-row {
+    grid-template-columns: 12px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 2px 10px;
+    min-height: 56px;
+    padding: 8px 10px 8px 12px;
+  }
+  .menu-diamond {
+    align-self: center;
+    grid-row: 1 / span 2;
+  }
+  .menu-name {
+    font-size: 16px;
+  }
+  .menu-desc {
+    grid-column: 2;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .menu-match-bar {
+    margin-top: 10px;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 15px;
+  }
+  .menu-plan {
+    padding: 12px 14px;
+  }
+  .menu-plan h3,
+  .menu-plan-price {
+    font-size: 18px;
+  }
+  .menu-plan-row {
+    display: block;
+    line-height: 1.45;
+  }
+  .menu-plan-row dt {
+    display: inline;
+    margin-right: 8px;
+    font-size: 14px;
+  }
+  .menu-plan-row dd {
+    display: inline;
+    font-size: 16px;
+  }
+}

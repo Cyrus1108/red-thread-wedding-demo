@@ -1,0 +1,928 @@
+/* 紅線囍事 V12 — Services & Inquiry Component Styles
+ * Self-contained with :where() defaults so page styles override cleanly.
+ * Motion rule: ONLY transform and opacity; all durations <= 240ms; zero displacement under prefers-reduced-motion.
+ */
+
+:where(:root) {
+  --paper: #FBF8F3;
+  --linen: #F3ECE2;
+  --champagne: #F5EBDD;
+  --petal: #F5E8E2;
+  --sage: #DCE5D6;
+  --ink: #2B2522;
+  --muted: #6A5E57;
+  --wine: #7A2333;
+  --wine-deep: #5E1A27;
+  --blush-line: rgba(122, 35, 51, 0.14);
+  --serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --sans: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+
+:where(*, *::before, *::after) { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+:where(body) {
+  margin: 0;
+  background: var(--paper, #FBF8F3);
+  color: var(--ink, #2B2522);
+  font: 17px/1.85 var(--sans, "Noto Sans TC", "Microsoft JhengHei", sans-serif);
+  overflow-wrap: anywhere;
+}
+
+.v12-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.v12-wrap {
+  width: min(1160px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+/* Shared focus style inside component sections */
+:is(#services, #ask) :focus-visible,
+:is(#services, #ask) input:focus,
+:is(#services, #ask) textarea:focus {
+  outline: 2px solid var(--wine, #7A2333);
+  outline-offset: 2px;
+}
+
+#ask h2, #ask h3, #ask legend { margin: 0; font-family: var(--serif); font-weight: 500; line-height: 1.35 }/* ==================== INQUIRY (#ask) ==================== */
+#ask {
+  background: var(--petal, #F5E8E2);
+  color: var(--ink, #2B2522);
+  padding-block: clamp(36px, 5.5vw, 84px);
+}
+
+#ask .invitation {
+  max-width: 1160px;
+}
+
+.ask-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 20px;
+}
+
+#ask h2 {
+  font-size: clamp(26px, 3vw, 36px);
+  margin-bottom: 4px;
+}
+
+#choice-hint {
+  margin: 0;
+  font-size: 16px;
+  color: var(--muted, #6A5E57);
+}
+
+#ask a,
+#ask button {
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#ask button,
+#ask fieldset,
+#ask input,
+#ask textarea,
+#ask legend {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+#skip,
+#return-faq {
+  gap: 8px;
+  font-size: 16px;
+  color: var(--wine, #7A2333);
+  text-decoration: none;
+  border-bottom: 1px solid var(--wine, #7A2333);
+  padding: 4px 2px;
+}
+
+#skip:hover,
+#return-faq:hover {
+  background: var(--champagne, #F5EBDD);
+}
+
+#ask .card {
+  background: #FFFDF9;
+  padding: clamp(20px, 3.2vw, 44px);
+  border-radius: 8px;
+  box-shadow: 0 16px 48px rgba(112, 48, 49, 0.06);
+}
+
+.js #ask .card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(24px, 4.5vw, 56px);
+  align-items: start;
+}
+
+#choices,
+#message {
+  min-width: 0;
+}
+
+#choices fieldset {
+  margin-bottom: 26px;
+}
+
+#choices fieldset:last-child {
+  margin-bottom: 0;
+}
+
+#choices legend {
+  display: block;
+  font-size: 21px;
+  margin-bottom: 12px;
+}
+
+#ask .number {
+  color: var(--wine, #7A2333);
+  font: 18px/1.4 var(--serif, "Noto Serif TC", serif);
+  font-variant-numeric: lining-nums;
+  margin-right: 10px;
+}
+
+.dates,
+.cities,
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#choices .dates button,
+#choices .cities button,
+#choices .topics button {
+  padding: 6px 14px;
+  border-radius: 5px;
+  font-size: 16px;
+  line-height: 1.45;
+  background: var(--champagne, #F5EBDD);
+  color: var(--wine, #7A2333);
+}
+
+#choices .topics button[aria-pressed="false"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--wine, #7A2333);
+}
+
+#choices button[aria-pressed="true"] {
+  background: var(--wine, #7A2333);
+  color: #FFFFFF;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+#choices button[aria-pressed="false"]:hover {
+  box-shadow: inset 0 0 0 1px var(--wine, #7A2333);
+}
+
+/* Custom Month Grid & Day Calendar */
+.picker {
+  margin-top: 14px;
+  padding: 14px;
+  background: var(--paper, #FBF8F3);
+  border: 1px solid rgba(122, 35, 51, 0.14);
+  border-radius: 6px;
+}
+
+.month-group + .month-group {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(43, 37, 34, 0.08);
+}
+
+.month-year {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted, #6A5E57);
+  letter-spacing: 0.04em;
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#ask .month-cell {
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 4px;
+  border-radius: 5px;
+  background: #FFFFFF;
+  color: var(--ink, #2B2522);
+  border: 1px solid rgba(43, 37, 34, 0.14);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+#ask .month-cell:hover {
+  border-color: var(--wine, #7A2333);
+}
+
+#ask .month-cell[aria-pressed="true"] {
+  background: var(--wine, #7A2333);
+  border-color: var(--wine, #7A2333);
+  color: #FFFFFF;
+  text-decoration: none;
+}
+
+.cal-bar {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+#ask .cal-nav {
+  width: 44px;
+  height: 44px;
+  border-radius: 5px;
+  background: var(--champagne, #F5EBDD);
+  color: var(--wine, #7A2333);
+  font-size: 20px;
+  line-height: 1;
+}
+
+#ask .cal-nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+#ask .cal-month-btn {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink, #2B2522);
+  font-family: var(--serif, "Noto Serif TC", serif);
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(122, 35, 51, 0.35);
+  text-underline-offset: 4px;
+}
+
+#ask .cal-month-btn:hover {
+  background: var(--champagne, #F5EBDD);
+}
+
+.cal-weekdays,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(44px, 1fr));
+  gap: 2px;
+}
+
+.cal-weekdays {
+  margin-bottom: 4px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted, #6A5E57);
+}
+
+.cal-weekdays span {
+  padding-block: 4px;
+}
+
+.cal-pad {
+  display: block;
+}
+
+#ask .cal-day {
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 5px;
+  background: #FFFFFF;
+  color: var(--ink, #2B2522);
+  border: 1px solid rgba(43, 37, 34, 0.1);
+  font-size: 15px;
+  font-variant-numeric: lining-nums;
+}
+
+#ask .cal-day:not(:disabled):hover {
+  border-color: var(--wine, #7A2333);
+}
+
+#ask .cal-day.is-today:not([aria-pressed="true"]) {
+  border-color: var(--wine, #7A2333);
+  font-weight: 600;
+}
+
+#ask .cal-day[aria-pressed="true"] {
+  background: var(--wine, #7A2333);
+  border-color: var(--wine, #7A2333);
+  color: #FFFFFF;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+#ask .cal-day:disabled,
+#ask .cal-day.is-past {
+  background: transparent;
+  border-color: transparent;
+  color: rgba(106, 94, 87, 0.42);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.picker-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.picker-foot:has(> :not([hidden])) {
+  padding-top: 6px;
+  border-top: 1px solid rgba(43, 37, 34, 0.08);
+}
+
+.picker-summary {
+  font-size: 14px;
+  color: var(--wine, #7A2333);
+  font-weight: 500;
+}
+
+#ask #clear {
+  margin-left: auto;
+  background: transparent;
+  color: var(--wine, #7A2333);
+  padding: 0 6px;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+#error {
+  display: block;
+  margin-top: 10px;
+  color: var(--wine, #7A2333);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#place {
+  display: block;
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--muted, #6A5E57);
+}
+
+#ask input[type="text"] {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border: 1px solid #92847B;
+  border-radius: 5px;
+  background: #FFFFFF;
+  color: var(--ink, #2B2522);
+  font: inherit;
+  font-size: 16px;
+}
+
+/* Message column */
+#message {
+  scroll-margin-top: clamp(12px, 5svh, 48px);
+}
+
+#message noscript {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 15px;
+  color: var(--muted, #6A5E57);
+}
+
+#return-faq {
+  margin-bottom: 8px;
+  font-size: 15px;
+  border-bottom-color: var(--blush-line, rgba(122, 35, 51, 0.2));
+}
+
+#arrival {
+  width: fit-content;
+  font-size: 23px;
+  color: var(--wine, #7A2333);
+}
+
+#arrival label {
+  display: inline;
+  font: inherit;
+  cursor: text;
+}
+
+#context {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink, #2B2522);
+}
+
+#ask #append {
+  margin-top: 10px;
+  padding: 6px 12px;
+  font-size: 15px;
+  color: var(--wine, #7A2333);
+  border: 1px solid var(--wine, #7A2333);
+  background: transparent;
+  border-radius: 4px;
+}
+
+#ask #append:hover {
+  background: var(--champagne, #F5EBDD);
+}
+
+/* Draft textarea + per-sentence fade-in mirror */
+.draft-box {
+  position: relative;
+  margin: 14px 0 12px;
+}
+
+.draft-mirror,
+#ask #draft {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #92847B;
+  border-radius: 5px;
+  font-family: var(--sans, "Noto Sans TC", "Microsoft JhengHei", sans-serif);
+  font-size: 16px;
+  line-height: 1.75;
+  letter-spacing: normal;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#ask #draft {
+  position: relative;
+  z-index: 1;
+  background: #FFFFFF;
+  color: var(--ink, #2B2522);
+  min-height: calc(5lh + 30px);
+  resize: vertical;
+}
+
+.js #ask #draft {
+  resize: none;
+  max-height: max(8rem, 45svh);
+  overflow: auto;
+}
+
+.draft-mirror {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink, #2B2522);
+  pointer-events: none;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.draft-box.is-animating #draft {
+  color: transparent;
+  caret-color: var(--ink, #2B2522);
+}
+
+.draft-box.is-animating .draft-mirror {
+  visibility: visible;
+  opacity: 1;
+}
+
+.draft-line {
+  display: block;
+}
+
+.draft-line-changed {
+  animation: v12-line-in 220ms ease-out both;
+}
+
+#editing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+#edit-note {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--wine, #7A2333);
+  font-weight: 500;
+}
+
+#ask #add-pending {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--red, #8d1326);
+  background: transparent;
+  color: var(--red, #8d1326);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  border-radius: 0;
+}
+
+#ask #add-pending:hover {
+  background: rgba(141, 19, 38, 0.08);
+}
+
+#ask [data-test="regenerate"],
+#ask #undo,
+#ask #reset,
+#ask #revise {
+  background: transparent;
+  color: var(--wine, #7A2333);
+  padding: 0 4px;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+#ask #undo {
+  margin-bottom: 8px;
+}
+
+/* Selected services summary & link back to Champagne Tower inside #ask */
+.ask-services {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(233, 201, 138, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ask-services-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.ask-services-label {
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: rgba(233, 201, 138, 0.85);
+}
+
+.ask-service-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border: 1px solid rgba(233, 201, 138, 0.52);
+  color: var(--paper, #fbf3e6);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+
+#ask .ask-services-link {
+  min-height: 44px;
+  padding: 4px 2px;
+  color: var(--gold, #e9c98a);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(233, 201, 138, 0.72);
+}
+
+#ask .ask-services-link:hover {
+  color: var(--paper, #fbf3e6);
+  border-bottom-color: var(--paper, #fbf3e6);
+}
+
+/* Copy guide + LINE ID placeholder (no fake handle, no link) */
+#ask .copy-guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted, #73454a);
+}
+
+#ask .line-id {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border: 1px solid rgba(141, 19, 38, 0.32);
+  color: var(--ink, #400f19);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+/* Mobile bottom bar showing newly written line when #message is off-screen */
+#ask .draft-toast {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 25;
+  width: auto;
+  max-width: 600px;
+  margin-inline: auto;
+  min-height: 44px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(42, 6, 13, 0.96);
+  border: 1px solid rgba(233, 201, 138, 0.72);
+  color: var(--paper, #fbf3e6);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(10, 1, 4, 0.45);
+}
+
+.draft-toast-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draft-toast-go {
+  flex: none;
+  color: var(--gold, #e9c98a);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+#ask .primary {
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 28px;
+  border-radius: 5px;
+  background: var(--wine, #7A2333);
+  color: #FFFFFF;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+#ask .primary:hover:not(:disabled):not(.copied) {
+  background: var(--wine-deep, #5E1A27);
+}
+
+#ask .primary:disabled {
+  background: var(--muted, #6A5E57);
+  cursor: default;
+}
+
+#ask .primary.copied,
+#ask .primary.copied:hover {
+  background: var(--sage, #DCE5D6);
+  color: var(--ink, #2B2522);
+}
+
+#copy-note {
+  display: block;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted, #6A5E57);
+}
+
+#ask [role="status"]:not(:empty) {
+  margin: 8px 0 0;
+  color: var(--wine, #7A2333);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.draft-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+}
+
+#ask-title,
+#arrival,
+#message a,
+#message button {
+  scroll-margin-block: 10px;
+}
+
+/* ==================== MOTION (transform & opacity ONLY, <= 240ms) ==================== */
+@keyframes v12-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes v12-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .svc-row {
+    transition: transform 100ms ease-out;
+  }
+  .svc-list:not(.checklist .svc-list) .svc-row:active {
+    transform: scale(0.99);
+  }
+  .svc-check::after {
+    transition: transform 160ms ease-out, opacity 140ms ease-out;
+  }
+  .plan-card {
+    transition: opacity 180ms ease-out;
+  }
+  .plan-badge {
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+  }
+  #ask button {
+    transition: transform 100ms ease-out, opacity 140ms ease-out;
+  }
+  #ask button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .picker:not([hidden]),
+  .day-picker:not([hidden]) {
+    animation: v12-panel-in 180ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svc-row,
+  .svc-check::after,
+  .plan-card,
+  .plan-badge,
+  #ask button,
+  .picker,
+  .day-picker,
+  .draft-line-changed {
+    animation: none !important;
+    transition: none !important;
+  }
+  .plan-badge {
+    transform: none !important;
+  }
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 960px) {
+  .plan-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 899px) {
+  #ask .invitation {
+    max-width: 640px;
+  }
+  .js #ask .card {
+    display: block;
+  }
+  .js #message {
+    scroll-margin-top: 16px;
+    margin-top: 24px;
+    border-top: 1px solid var(--blush-line, rgba(122, 35, 51, 0.14));
+    padding-top: 18px;
+  }
+  #ask #choices {
+    padding-bottom: 52px;
+  }
+  #ask .card {
+    padding: 20px 14px;
+  }
+  .ask-head {
+    margin-bottom: 12px;
+  }
+  #ask #draft,
+  .draft-mirror {
+    padding: 12px;
+  }
+  #ask #draft {
+    min-height: calc(3lh + 26px);
+  }
+  .svc-body {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+@media (max-width: 485px) {
+  #choices .topics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .v12-wrap {
+    width: calc(100% - 16px);
+  }
+  #ask .card {
+    padding: 18px 10px;
+  }
+  .picker {
+    padding: 10px 0;
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  #choices .dates button,
+  #choices .cities button,
+  #choices .topics button {
+    padding-inline: 10px;
+    font-size: 15px;
+  }
+  .dates,
+  .cities,
+  .topics {
+    gap: 6px;
+  }
+  .svc-row {
+    padding: 12px 14px;
+  }
+}
+
+@media (max-height: 560px) {
+  .js #message {
+    scroll-margin-top: 6px;
+    padding-top: 10px;
+  }
+  #arrival {
+    font-size: 20px;
+  }
+  #ask #draft {
+    min-height: calc(3lh + 18px);
+    padding: 10px;
+  }
+  #ask .primary {
+    min-height: 46px;
+  }
+}
+
+
+
+/* 停在上面只亮金框，和已選的象牙底分開 */
+#ask #choices :is(.dates,.cities,.topics) button[aria-pressed="false"]:hover {
+  background: rgba(231, 196, 122, 0.12);
+  color: #fbf3e6;
+  box-shadow: inset 0 0 0 1px #e7c47a;
+}
