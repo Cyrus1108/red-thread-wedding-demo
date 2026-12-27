@@ -3,10 +3,11 @@
 // - #film article.is-current：目前段落；.is-fading：轉場中；.has-video：影片已可顯示（隱藏封面 img）；.show-title：段落名 h2 顯示期間。
 // - .opening.is-visible：開場標語顯示期間（迎娶前 3.5s）。
 // - .journey i：.passed／.current；.mast.solid：離開影片或減少動態時套用。
-// - V15r3 效能與轉場：
-//   1. 四段轉場預設皆淡到奶白 500ms 再淡入 700ms（無重影、不閃封面），段落名與四段進度於新段自奶白浮現後切換，不在奶白空檔提早換。
-//   2. 首屏渲染不阻塞：延後至首幀 rAF 初始化並等首屏封面就緒後再載入首段影片；後續三段待當前影片順播且緩衝足夠（且非捲動中）才載入與回捲。
-//   3. 捲動時不觸發 getBoundingClientRect，改以 ResizeObserver 快取幾何＋scrollY 判定，非可見轉場不建立影片或強制解碼。
+// - V15r4 轉場與效能：
+//   1. 送客接迎娶維持淡出 500ms／淡入 700ms（softCurve）；其餘三段縮短為淡出 300ms／淡入 450ms（cos/sin^1.35 曲線），
+//      下一段影片預先備好並停在第一格（隱藏封面、就緒於透明層），淡出一完即刻進入淡入不等待 play()，將幾乎全白（<=8%）壓在 0.12 秒內。
+//   2. 段落名與四段進度於新畫面自奶白浮現後切換（短轉場 50ms、送客→迎娶 120ms），不在奶白空檔提早換。
+//   3. 首屏渲染不阻塞：首繪後再依原順序載入下方四支腳本並待首屏封面就緒後才啟動首段影片；捲動僅讀 scrollY 不觸發強制排版。
 (() => {
   'use strict'
   const get = s => document.querySelector(s)
@@ -20,14 +21,16 @@
   const mobileLayout = matchMedia('(max-width: 960px), (max-aspect-ratio: 1/1)')
   const clamp = n => Math.min(1, Math.max(0, n))
   const softCurve = t => 0.5 - 0.5 * Math.cos(Math.PI * clamp(t))
-  const steepCurve = t => {
-    const u = clamp(t)
-    return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2
-  }
-  const FADE_MS = 400
-  const DIP_OUT_MS = 500
-  const DIP_IN_MS = 700
-  const DIP_SYNC_MS = 120
+  const dipOutShort = t => Math.pow(Math.cos(Math.PI * 0.5 * clamp(t)), 1.35)
+  const dipInShort = t => Math.pow(Math.sin(Math.PI * 0.5 * clamp(t)), 1.35)
+  const FADE_MS = 160
+  const DIP_LONG_OUT_MS = 500
+  const DIP_LONG_IN_MS = 700
+  const DIP_LONG_SYNC_MS = 120
+  const DIP_SHORT_OUT_MS = 300
+  const DIP_SHORT_IN_MS = 450
+  const DIP_SHORT_SYNC_MS = 50
+  const isLongDipPair = (fromId, toId) => fromId === 'bye' && toId === 'door'
   const useDip = () => true
   const useMobileMedia = innerWidth <= 960 || Boolean(navigator.connection && navigator.connection.saveData)
   const mediaSuffix = useMobileMedia ? '-m.mp4' : '.mp4'
@@ -50,8 +53,10 @@
 
   let width = 0, height = 0, screenW = 0, screenH = 0, panMode = false, mastH = 72, mastFixed = true
   let roadBottom = 900, filmTop = 72, filmHeight = 700
-  let active = 0, outgoing = -1, dipStage = '', dipWaiting = false, dipSynced = true, fadeMs = 0, laps = 0
-  let held = false, inView = true, switching = false, frame = 0, lastMs = 0, lastScrollMs = -1e4
+  let active = 0, outgoing = -1, dipStage = '', dipWaiting = false, dipSynced = true, dipLong = false
+  let dipOutMs = DIP_SHORT_OUT_MS, dipInMs = DIP_SHORT_IN_MS, dipSyncMs = DIP_SHORT_SYNC_MS
+  let fadeMs = 0, laps = 0
+  let held = false, inView = true, frame = 0, lastMs = 0, lastScrollMs = -1e4
   let openingOn = null, mastSolid = null, booted = false, firstReady = false
 
   const canRun = () => road.classList.contains('live') && !held && !document.hidden && inView
@@ -161,7 +166,7 @@
 
   function prepare(scene) {
     if (scene.video) {
-      // 預先回捲上一輪播完的片段，避免轉場當格才觸發關鍵影格解碼
+      // 預先回捲上一輪播完的片段至第一格，避免轉場當格才觸發關鍵影格解碼
       if (scene.index !== active && scene.index !== outgoing && scene.video.paused && !scene.video.seeking && scene.video.currentTime > 0.05) {
         scene.video.currentTime = 0
       }
@@ -199,6 +204,11 @@
     return bufEnd >= v.duration - 0.8 || (v.readyState >= 4 && v.currentTime >= 1.8)
   }
 
+  function isFrameReady(scene) {
+    const v = scene.video
+    return Boolean(v && v.readyState >= 2 && v.videoWidth > 0 && !v.seeking && v.currentTime <= 0.05)
+  }
+
   function showVideo(scene) {
     const v = scene.video
     if (scene.shown || !v || v.readyState < 2 || !v.videoWidth || v.seeking) return
@@ -229,9 +239,13 @@
 
   function paintLayers() {
     let activeOp = 1
-    if (dipStage === 'out') activeOp = dipWaiting ? 0 : 1 - softCurve(fadeMs / DIP_OUT_MS)
-    else if (dipStage === 'in') activeOp = softCurve(fadeMs / DIP_IN_MS)
-    else if (outgoing >= 0) activeOp = steepCurve(fadeMs / FADE_MS)
+    if (dipStage === 'out') {
+      activeOp = dipWaiting ? 0 : (dipLong ? 1 - softCurve(fadeMs / dipOutMs) : dipOutShort(fadeMs / dipOutMs))
+    } else if (dipStage === 'in') {
+      activeOp = dipLong ? softCurve(fadeMs / dipInMs) : dipInShort(fadeMs / dipInMs)
+    } else if (outgoing >= 0) {
+      activeOp = softCurve(fadeMs / FADE_MS)
+    }
     for (let i = 0; i < chapters.length; i++) {
       const c = chapters[i]
       const on = i === active, out = !dipStage && i === outgoing
@@ -267,10 +281,14 @@
   }
 
   function startDipOut(nextIdx) {
-    const next = chapters[nextIdx], nv = prepare(next)
-    if (switching) return
+    const cur = chapters[active], next = chapters[nextIdx], nv = prepare(next)
     if (nv.currentTime > 0.05 && !nv.seeking) { nv.currentTime = 0 }
-    if (!chapters[active].video?.ended && (nv.seeking || nv.readyState < 3 || !nv.videoWidth)) return
+    if (isFrameReady(next)) showVideo(next)
+    if (!cur.video?.ended && (nv.seeking || nv.readyState < 3 || !nv.videoWidth)) return
+    dipLong = isLongDipPair(cur.id, next.id)
+    dipOutMs = dipLong ? DIP_LONG_OUT_MS : DIP_SHORT_OUT_MS
+    dipInMs = dipLong ? DIP_LONG_IN_MS : DIP_SHORT_IN_MS
+    dipSyncMs = dipLong ? DIP_LONG_SYNC_MS : DIP_SHORT_SYNC_MS
     dipStage = 'out'
     dipWaiting = false
     fadeMs = 0
@@ -278,55 +296,46 @@
     request()
   }
 
-  function enterDipIn(nextIdx) {
+  // 下一段已停在第一格就緒時，淡出一完立刻進入淡入並同步觸發 play()，不在奶白底等 play()；沒備好才等
+  function enterDipIn(nextIdx, carryMs = 0) {
     const next = chapters[nextIdx], nv = prepare(next)
-    if (switching) return
-    if (nv.currentTime > 0.05 && !nv.seeking) { nv.currentTime = 0; return }
-    if (nv.seeking || nv.readyState < 2 || !nv.videoWidth) return
-    switching = true
-    nv.play().then(() => {
-      switching = false
-      if (!canRun()) { nv.pause(); return }
-      showVideo(next)
-      parkScene(chapters[active])
-      active = nextIdx
-      dipStage = 'in'
-      dipWaiting = false
-      dipSynced = false
-      fadeMs = 0
-      if (active === 0) laps++
-      if (next.anim) next.anim.currentTime = next.panOffsetMs
-      place(next, active, true)
-      paintLayers()
-      request()
-    }, () => {
-      switching = false
-      if (canRun()) hold(true)
-    })
+    if (nv.currentTime > 0.05 && !nv.seeking) { nv.currentTime = 0; return false }
+    if (!isFrameReady(next)) return false
+    showVideo(next)
+    parkScene(chapters[active])
+    active = nextIdx
+    dipStage = 'in'
+    dipWaiting = false
+    dipSynced = false
+    fadeMs = Math.max(0, carryMs)
+    if (active === 0) laps++
+    if (next.anim) next.anim.currentTime = next.panOffsetMs
+    if (canRun()) tryPlay(next)
+    if (!dipSynced && fadeMs >= dipSyncMs) {
+      dipSynced = true
+      syncScene()
+    }
+    place(next, active, canRun())
+    paintLayers()
+    request()
+    return true
   }
 
   function startFade(nextIdx) {
     const next = chapters[nextIdx], nv = prepare(next)
-    if (switching || nv.seeking || nv.readyState < 3 || !nv.videoWidth) return
-    if (nv.currentTime > 0.05) { nv.currentTime = 0; return }
-    switching = true
-    nv.play().then(() => {
-      switching = false
-      if (!canRun()) { nv.pause(); return }
-      showVideo(next)
-      outgoing = active
-      active = nextIdx
-      fadeMs = 0
-      if (active === 0) laps++
-      if (next.anim) next.anim.currentTime = next.panOffsetMs
-      syncScene()
-      place(next, active, true)
-      paintLayers()
-      request()
-    }, () => {
-      switching = false
-      if (canRun()) hold(true)
-    })
+    if (nv.currentTime > 0.05 && !nv.seeking) { nv.currentTime = 0; return }
+    if (!isFrameReady(next) || nv.readyState < 3) return
+    showVideo(next)
+    outgoing = active
+    active = nextIdx
+    fadeMs = 0
+    if (active === 0) laps++
+    if (next.anim) next.anim.currentTime = next.panOffsetMs
+    syncScene()
+    if (canRun()) tryPlay(next)
+    place(next, active, canRun())
+    paintLayers()
+    request()
   }
 
   function tryPlay(scene) {
@@ -350,7 +359,7 @@
     lastMs = 0
     if (on) { pauseAll(); return }
     if (canRun()) {
-      if (dipWaiting) enterDipIn((active + 1) % chapters.length)
+      if (dipWaiting) enterDipIn((active + 1) % chapters.length, 0)
       else tryPlay(chapters[active])
       if (outgoing >= 0) tryPlay(chapters[outgoing])
       request()
@@ -368,28 +377,35 @@
     if (chapters.length > 1 && !dipStage && outgoing < 0 && canPreloadNext(cur)) {
       prepare(chapters[nextIdx])
     }
+    // 預載好的下一段在透明隱藏層就先備妥第一格（隱藏其封面），確保淡出結束能零延遲切入
+    if (chapters.length > 1 && cur.shown && !held) {
+      const nxt = chapters[nextIdx]
+      if (nxt.video && !nxt.shown && isFrameReady(nxt)) showVideo(nxt)
+    }
     if (run) {
       if (!dipWaiting && v.paused && !v.ended && v.readyState >= 2) tryPlay(cur)
       if (!v.paused) showVideo(cur)
       if (dipStage === 'out') {
         if (dipWaiting) {
-          enterDipIn(nextIdx)
+          enterDipIn(nextIdx, 0)
         } else if ((!v.paused && v.readyState >= 2 && !v.seeking) || v.ended) {
           fadeMs += dt
-          if (fadeMs >= DIP_OUT_MS) {
-            dipWaiting = true
-            parkScene(cur)
-            enterDipIn(nextIdx)
+          if (fadeMs >= dipOutMs) {
+            const over = Math.min(dt, fadeMs - dipOutMs)
+            if (!enterDipIn(nextIdx, over)) {
+              dipWaiting = true
+              parkScene(cur)
+            }
           }
         }
       } else if (dipStage === 'in') {
-        if ((!v.paused && v.readyState >= 2 && !v.seeking) || v.ended) {
+        if (cur.shown && v.readyState >= 2 && !v.seeking) {
           fadeMs += dt
-          if (!dipSynced && fadeMs >= DIP_SYNC_MS) {
+          if (!dipSynced && fadeMs >= dipSyncMs) {
             dipSynced = true
             syncScene()
           }
-          if (fadeMs >= DIP_IN_MS) {
+          if (fadeMs >= dipInMs) {
             if (!dipSynced) { dipSynced = true; syncScene() }
             dipStage = ''
             fadeMs = 0
@@ -398,13 +414,15 @@
       } else if (outgoing >= 0) {
         const ov = chapters[outgoing].video
         if (ov && ov.paused && !ov.ended) ov.play().catch(() => {})
-        if ((!v.paused && v.readyState >= 2 && !v.seeking) || v.ended) {
+        if (cur.shown && v.readyState >= 2 && !v.seeking) {
           fadeMs += dt
           if (fadeMs >= FADE_MS) finishFade()
         }
       } else if (chapters.length > 1 && Number.isFinite(v.duration) && v.duration > 0) {
-        if (useDip(cur.id, chapters[nextIdx].id)) {
-          if (v.ended || v.duration - v.currentTime <= DIP_OUT_MS / 1000) startDipOut(nextIdx)
+        const nextId = chapters[nextIdx].id
+        if (useDip(cur.id, nextId)) {
+          const needOut = isLongDipPair(cur.id, nextId) ? DIP_LONG_OUT_MS : DIP_SHORT_OUT_MS
+          if (v.ended || v.duration - v.currentTime <= needOut / 1000) startDipOut(nextIdx)
         } else if (v.ended || v.duration - v.currentTime <= FADE_MS / 1000) {
           startFade(nextIdx)
         }
@@ -483,7 +501,7 @@
     road.classList.toggle('live', live)
     if (!live) {
       if (frame) { cancelAnimationFrame(frame); frame = 0 }
-      outgoing = -1; dipStage = ''; dipWaiting = false; dipSynced = true; fadeMs = 0; switching = false; openingOn = null; firstReady = false
+      outgoing = -1; dipStage = ''; dipWaiting = false; dipSynced = true; fadeMs = 0; openingOn = null; firstReady = false
       delete stage.dataset.scene
       stage.classList.remove('daylight')
       opening?.classList.remove('is-visible')

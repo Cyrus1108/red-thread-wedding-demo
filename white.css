@@ -108,13 +108,13 @@ a { text-decoration: none; color: inherit }
 }
 .now { grid-column: 4; grid-row: 2 / 4; align-self: center }
 .clock { display: grid; font: 400 20px/1.35 var(--serif); letter-spacing: .1em }
-.clock span { grid-area: 1/1; opacity: 0; transition: opacity .45s var(--ease) }
+.clock span { grid-area: 1/1; opacity: 0; transition: opacity .35s var(--ease) }
 .clock small { display: block; font-size: 14px; line-height: 1.5; letter-spacing: .1em; color: var(--muted) }
 #stage:not([data-scene]) .at-door, [data-scene=door] .at-door, [data-scene=seat] .at-seat,
 [data-scene=toast] .at-toast, [data-scene=bye] .at-bye { opacity: 1 }
 .journey { display: flex; gap: 8px; margin-top: 10px }
 .journey i { position: relative; flex: 1; height: 2px; background: rgb(92 30 42 / .14); overflow: hidden }
-.journey i::after { content: ""; position: absolute; inset: 0; background: var(--red); opacity: 0; transition: opacity .45s var(--ease) }
+.journey i::after { content: ""; position: absolute; inset: 0; background: var(--red); opacity: 0; transition: opacity .35s var(--ease) }
 .journey .passed::after { opacity: .42 }
 .journey .current::after, #stage:not([data-scene]) .journey i:first-child::after { opacity: 1 }
 .controls {
