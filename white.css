@@ -158,6 +158,23 @@ a { text-decoration: none; color: inherit }
 .menu-row.is-checked .menu-name, .menu-row:has(.menu-input:checked) .menu-name { color: var(--red) }
 .menu-row.is-checked .menu-desc, .menu-row:has(.menu-input:checked) .menu-desc { color: var(--ink) }
 @media (min-width: 521px) { .menu-row { grid-template-columns: 14px 6.6em minmax(0,1fr) } }
+/* 單欄清單保留整列點選，用原本的標記顯示勾選狀態。 */
+@media (max-width: 960px) {
+  .menu-head p { color: var(--red); font-weight: 600; letter-spacing: .04em; text-wrap: balance }
+  .js .menu-diamond {
+    box-sizing: border-box; width: 20px; height: 20px; transform: none;
+    border: 2px solid var(--red); border-radius: 4px; background: white;
+  }
+  .js .menu-diamond::after { display: none }
+  .js .menu-input:checked + .menu-diamond { background: var(--red) }
+  .js .menu-input:checked + .menu-diamond::before {
+    content: ""; position: absolute; left: 5px; top: 1px; width: 6px; height: 11px;
+    box-sizing: border-box; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+}
+@media (max-width: 520px) {
+  .js .menu-row { grid-template-columns: 20px minmax(0,1fr); padding-inline: 8px 6px }
+}
 
 .menu-plan {
   border: 1px solid rgb(92 30 42 / .16);

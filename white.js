@@ -465,9 +465,8 @@
     const next = goal + (gap + push) * fade
     if (goal - next < .3 && Math.abs(speed) < 8) { at = goal; speed = 0; begun = true; busy ||= aim > goal } else { at = Math.max(at, next); busy = true }
     if (top > view * .12) begun = true
-    // 線每改一次就要多交一次畫面。桌機滑動中和進場踩同一拍，每秒 24 次；
-    // 手機約 0.1 秒補一段，免得跟手指搶同一格。停手馬上恢復每格長。
-    const due = stacked ? now - drawn > 95 : (window.beat?.(now) !== window.beat?.(drawn))
+    // 手機每格都讓線尖跟上，paint 只更新有變化的小段。桌機滑動時仍和進場同步。
+    const due = stacked || window.beat?.(now) !== window.beat?.(drawn)
     if (!busy || now - moved > 90 || due) { show(); drawn = now }
     if (at >= total - 1 && tied < TIE && knot.tie.y + 40 < top + view) { tied += dt * 1000; sew(); busy = true }
     if (stacked && top < 2 && goal - at < 30) prepare() // 線尖已經在畫面下緣外
