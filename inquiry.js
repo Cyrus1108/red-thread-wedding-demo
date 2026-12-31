@@ -166,10 +166,10 @@ function draftState(greeting) {
       stale = false
       previous = null
     },
-    insertLines(lines) {
+    mergeChoices(nextText) {
       previous = value
       wasStale = stale
-      value = insertBeforeClosing(value, lines)
+      value = nextText
       edited = true
       stale = false
     },
@@ -232,7 +232,7 @@ function mountInquiry() {
 
   const dates = buttons('.dates')
   const cities = buttons('.cities')
-  const questions = buttons('#extras')
+  const questions = [...buttons('#extras'), ...buttons('.range')]
   const askDayBtn = el('#ask-day')
   const extraQuestions = questions.filter(b => b !== askDayBtn)
 
@@ -315,6 +315,43 @@ function mountInquiry() {
     return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   }
 
+  // Local, unconnected preview. No form action, external URL, or real contact field.
+  const purpose = el('#purpose'), reply = el('#reply'), result = el('#form-result')
+  const sample = () => ({ LINE: '@demo-only', Email: 'demo@example.invalid' })[reply.value]
+  function clearPreview() {
+    result.replaceChildren()
+    el('#example-contact').textContent = sample() ? '聯絡範例　' + sample() : ''
+  }
+  for (const field of [purpose, reply]) field.addEventListener('change', () => {
+    clearPreview()
+    reset.hidden = !hasChanges()
+  })
+  el('#check-form').addEventListener('click', () => {
+    clearPreview()
+    if (!purpose.reportValidity() || !reply.reportValidity()) return
+    const choice = selector => el(selector + ' [aria-pressed="true"]')?.textContent.trim() || '尚未確定'
+    const fields = [
+      ['詢問主題',purpose.value], ['回覆方式',reply.value + ' · ' + sample()],
+      ['服務',services.join('、') || '尚未確定'], ['婚期',currentRawWhen() || '尚未確定'],
+      ['地點',currentCityName() || '尚未確定'], ['人數',choice('#guest')], ['預算',choice('#budget')],
+      ['補充問題',buttons('#extras').filter(b=>b!==askDayBtn && extras.has(b.dataset.line)).map(b=>b.textContent).join('、') || '無'],
+      ['詢問草稿',draft.value.trim() || '未填']
+    ]
+    const lead = document.createElement('strong')
+    lead.textContent = '僅供核對，未送出、未預約。'
+    result.append(lead)
+    if (state.read().edited) result.append(' 手寫草稿已保留，請確認與選項一致。')
+    const list = document.createElement('dl')
+    for (const [name,value] of fields) {
+      const term = document.createElement('dt'), line = document.createElement('dd')
+      term.textContent = name
+      line.textContent = value
+      list.append(term,line)
+    }
+    result.append(list)
+    result.scrollIntoView({ block: 'nearest' })
+  })
+
   function currentRawWhen() {
     const rawWhen = mode === 'date' ? selectedDate : mode === 'month' ? selectedMonth : ''
     const check = validateWhen(mode, rawWhen, today)
@@ -348,6 +385,41 @@ function mountInquiry() {
       services: Array.isArray(snap.services) ? [...snap.services] : [],
       extras: Array.isArray(snap.extras) ? [...snap.extras] : []
     }
+  }
+
+  // Only replace complete, unique lines the visitor has left intact.
+  // If a prior choice was edited in place, never guess which words to remove.
+  function planMerge(value, servicesOnly = false) {
+    if (!editedSnapshot) return null
+    const current = servicesOnly ? { ...editedSnapshot, services } : captureSnapshot()
+    const lines = value.split('\n')
+    const toAdd = []
+    const fields = snap => {
+      const map = new Map([['date', snap.dateLine], ['city', snap.cityLine]])
+      const svc = composeLines('', { services: snap.services, extras: [] }).find(item => item.key === 'services')
+      map.set('services', svc?.text || '')
+      for (const line of snap.extras) {
+        const option = extraQuestions.find(button => button.dataset.line === line)
+        map.set(option?.closest('.range')?.id || 'extra:' + line, line)
+      }
+      return map
+    }
+    const old = fields(editedSnapshot), next = fields(current)
+    let replace = false
+    for (const [key,prior] of old) {
+      if (!prior || prior === next.get(key)) continue
+      replace = true
+      const index = lines.indexOf(prior)
+      if (index < 0 || index !== lines.lastIndexOf(prior)) return null
+      const revised = next.get(key)
+      if (!revised || lines.includes(revised)) lines.splice(index, 1)
+      else lines[index] = revised
+    }
+    for (const [key,line] of next) {
+      if (line && !old.get(key) && !lines.includes(line)) toAdd.push(line)
+    }
+    const kept = lines.join('\n')
+    return { replace, value: toAdd.length ? insertBeforeClosing(kept, toAdd) : kept }
   }
 
   function computePendingDiff(currentDraft) {
@@ -586,7 +658,7 @@ function mountInquiry() {
 
   function hasChanges() {
     const { edited, previous } = state.read()
-    return !!(edited || previous !== null || mode || selectedMonth || selectedDate || pick || other.value || extras.size || services.length)
+    return !!(purpose.value || reply.value || edited || previous !== null || mode || selectedMonth || selectedDate || pick || other.value || extras.size || services.length)
   }
 
   function containsQuestion(value, line) {
@@ -621,7 +693,7 @@ function mountInquiry() {
     if (context.textContent !== description) context.textContent = description
 
     append.hidden = !(offer && line && !present && edited)
-    if (!append.hidden) append.textContent = '＋ 只加這句：' + line
+    if (!append.hidden) append.textContent = isDayQuestion ? '＋ 加入當天統籌' : '＋ 只加這句：' + line
   }
 
   // ==================== CUSTOM MONTH GRID ====================
@@ -962,6 +1034,7 @@ function mountInquiry() {
   // ==================== RENDER & UPDATE ====================
   function render(shouldAnimate = false, diffInfo = null, meta = {}) {
     version++
+    clearPreview()
     describeDraft()
     renderSelectedServices()
 
@@ -992,9 +1065,17 @@ function mountInquiry() {
         hint = '已保留你的文字，新選項尚未套用。'
       }
     }
+    const merge = edited && (hasPendingAdds || hasPendingRemovals) ? planMerge(value) : null
+    if (edited && (hasPendingAdds || hasPendingRemovals) && !merge) {
+      hint = '原句已改過，請自行核對新舊選項。照選項重寫會取代手寫文字，可還原。'
+    } else if (merge?.replace) {
+      hint = '選項有變動。更新會替換或移除舊選項的整行文字，保留手寫內容。'
+    }
     if (editNote.textContent !== hint) editNote.textContent = hint
-
-    if (addPendingBtn) addPendingBtn.hidden = !(edited && hasPendingAdds)
+    if (addPendingBtn) {
+      addPendingBtn.hidden = !merge || merge.value === value
+      addPendingBtn.textContent = merge?.replace ? '更新選項，保留手寫' : '加到草稿'
+    }
     regen.hidden = !(edited && hasAnyPending)
     undo.hidden = previous === null
     reset.hidden = !hasChanges()
@@ -1147,6 +1228,8 @@ function mountInquiry() {
   extraQuestions.forEach(b => {
     b.addEventListener('click', () => {
       const removing = extras.has(b.dataset.line)
+      // A range is single-select. Keep the existing edited-draft reconciliation.
+      b.closest('.range')?.querySelectorAll('button').forEach(sibling => extras.delete(sibling.dataset.line))
       if (removing) extras.delete(b.dataset.line)
       else extras.add(b.dataset.line)
       update(true, { fromChoice: true, removedToast: removing ? '已取消' + b.textContent.trim() : '' })
@@ -1183,15 +1266,14 @@ function mountInquiry() {
     addPendingBtn.addEventListener('click', () => {
       const { value, edited } = state.read()
       if (!edited) return
-      const pending = computePendingDiff(value)
-      if (pending.addedLines.length === 0) return
-
+      const merge = planMerge(value)
+      if (!merge || merge.value === value) return
       previousSnapshot = cloneSnapshot(editedSnapshot)
-      state.insertLines(pending.addedLines)
+      state.mergeChoices(merge.value)
       editedSnapshot = captureSnapshot()
       render(false)
       draft.focus({ preventScroll: true })
-      status.textContent = '已加進訊息，原文保留。'
+      status.textContent = '已更新選項，手寫內容保留。'
     })
   }
 
@@ -1220,6 +1302,8 @@ function mountInquiry() {
 
   reset.addEventListener('click', () => {
     if (!window.confirm('清除表單的選項和草稿，重新填寫嗎？')) return
+    purpose.value = reply.value = ''
+    el('#handoff').open = false
     mode = null
     selectedDate = ''
     selectedMonth = ''
@@ -1248,7 +1332,7 @@ function mountInquiry() {
     if (ticket !== version) return
     if (ok) {
       copy.classList.add('copied')
-      copy.textContent = '已複製'
+      copy.textContent = '已複製，尚未送出'
     } else {
       status.textContent = '無法自動複製，已全選，請按 Ctrl / ⌘ + C 或長按複製。'
       draft.focus({ preventScroll: true })
@@ -1311,7 +1395,8 @@ function mountInquiry() {
       const option = document.getElementById(link.dataset.question)
       if (option && !state.read().edited) {
         if (option === askDayBtn) {
-          toggleDayService(true)
+          if (services.includes(DAY_SERVICE)) update(false)
+          else toggleDayService(true)
         } else {
           extras.add(option.dataset.line)
           update(true)
@@ -1347,11 +1432,20 @@ function mountInquiry() {
     const option = document.getElementById(origin?.dataset.question)
     if (!option || containsQuestion(state.read().value, option.dataset.line)) return
     previousSnapshot = cloneSnapshot(editedSnapshot)
-    state.append(option.dataset.line)
-    if (option === askDayBtn && !services.includes(DAY_SERVICE)) {
-      toggleDayService(true)
+    if (option === askDayBtn) {
+      if (!services.includes(DAY_SERVICE)) toggleDayService(true)
+      const merge = planMerge(state.read().value, true)
+      if (!merge || merge.value === state.read().value) {
+        offer = false
+        render(false)
+        status.textContent = '已選當天統籌，請自行核對手寫內容。'
+        return
+      }
+      state.mergeChoices(merge.value)
+      editedSnapshot.services = [...services]
+    } else {
+      state.append(option.dataset.line)
     }
-    editedSnapshot = captureSnapshot()
     render(false)
     draft.focus({ preventScroll: true })
     draft.setSelectionRange(draft.value.length, draft.value.length)

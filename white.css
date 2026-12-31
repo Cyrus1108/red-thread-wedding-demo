@@ -17,7 +17,7 @@
   line-gap-override: 0%;
 }
 :root {
-  --mast: clamp(68px,7.8svh,76px);
+  --mast: clamp(68px,7.8vh,76px);
   --wrap: min(88%,1160px);
   --edge: max(6%,calc((100% - 1160px) / 2));
   --white: #fff;
@@ -38,6 +38,7 @@
   scroll-padding-top: var(--mast);
   scrollbar-width: none;
 }
+@supports (height: 100svh) { :root { --mast: clamp(68px,7.8svh,76px) } }
 body { position: relative; margin: 0; font: 16px/1.8 var(--serif); background: var(--cream); color: var(--ink) }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 4px }
 h1,h2,h3,p { margin: 0 }
@@ -61,11 +62,47 @@ a { text-decoration: none; color: inherit }
 .cta::before { content: ""; position: absolute; inset: 0; background: var(--tint); opacity: 0; transition: opacity .22s var(--ease); z-index: -1 }
 .cta:hover::before { opacity: 1 }
 
-/* ---------- 影片：桌機橫貫全寬，下方一條白底放字；影片加白底剛好一屏 ---------- */
+/* 只在支援 overflow:clip 且腳本確認首屏影片模式與媒體就緒時，才疊上透明白字頁首與頂部漸層。
+ * 漸層放在 #film 內並用 sticky 跟著視窗頂端，搭配 #film 的 overflow:clip，
+ * 任何捲動位置都不會蓋到影片下方的白底、標語或紅線；不支援 clip 的舊瀏覽器維持白底深字頁首且不出現漸層。
+ * 頁首背景、字色與框線同一幀整套切換，不設過渡，避免雙向捲動中途出現低對比。 */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  @supports (overflow: clip) {
+    .mast.over-film:not(.solid) { background-color: transparent; color: white }
+    .mast.over-film:not(.solid) .cta { border-color: white; --tint: rgb(0 0 0 / .12) }
+    .mast.over-film:not(.solid) a:hover { text-decoration-color: currentColor }
+    .mast.over-film:not(.solid) a:focus-visible { outline-color: white; box-shadow: 0 0 0 7px rgb(0 0 0 / .58) }
+    #road.live #film::after {
+      content: ""; display: block;
+      position: sticky; top: 0; left: 0; width: 100%;
+      height: max(calc(var(--mast) * 2.8), 26vh);
+      height: max(calc(var(--mast) * 2.8), 26svh);
+      margin-bottom: calc(max(calc(var(--mast) * 2.8), 26vh) * -1);
+      margin-bottom: calc(max(calc(var(--mast) * 2.8), 26svh) * -1);
+      z-index: 5; pointer-events: none; opacity: 0;
+      background: linear-gradient(to bottom,
+        rgb(0 0 0 / .58) 0%,
+        rgb(0 0 0 / .57) 14%,
+        rgb(0 0 0 / .545) 24%,
+        rgb(0 0 0 / .485) 34%,
+        rgb(0 0 0 / .385) 46%,
+        rgb(0 0 0 / .268) 58%,
+        rgb(0 0 0 / .152) 70%,
+        rgb(0 0 0 / .06) 82%,
+        rgb(0 0 0 / .016) 91%,
+        transparent 100%);
+    }
+    #road.live #film.has-media::after { opacity: 1 }
+  }
+  /* 首段影片就緒後才切暖棕黑底，載入前與封面狀態維持米白底，避免先閃一片黑或留深棕底。 */
+  #road.live #film:not(.is-cover).is-ready,
+  #road.live #film:not(.is-cover):has(.has-video) { background: #1d1310 }
+}
+
+/* ---------- 影片獨佔首屏，兩列白底接在下方 ---------- */
 #road { background: var(--white) }
 #stage {
-  box-sizing: border-box; height: 100vh; height: 100svh; min-height: 620px;
-  padding: var(--mast) 0 0;
+  box-sizing: border-box;
   display: grid;
   grid-template-columns:
     var(--edge)
@@ -75,13 +112,14 @@ a { text-decoration: none; color: inherit }
     minmax(24px,0.5fr)
     auto
     var(--edge);
-  grid-template-rows: minmax(0,1fr) clamp(88px,10.2svh,106px) clamp(64px,7.4svh,78px);
+  grid-template-rows: 100vh clamp(88px,10.2vh,106px) clamp(64px,7.4vh,78px);
+  grid-template-rows: 100svh clamp(88px,10.2svh,106px) clamp(64px,7.4svh,78px);
   align-items: center;
 }
 #film {
   grid-column: 1 / -1; grid-row: 1;
   position: relative; width: 100%; height: 100%; min-height: 0;
-  overflow: hidden; contain: strict; isolation: isolate;
+  overflow: hidden; overflow: clip; contain: size style; isolation: isolate;
   background: var(--cream);
 }
 #film article { position: absolute; inset: 0; margin: 0; overflow: hidden; opacity: 0 }
@@ -99,6 +137,13 @@ a { text-decoration: none; color: inherit }
 #seat { --focus-x: 50%; --focus-y: 40% }
 #toast { --focus-x: 62%; --focus-y: 34% }
 #bye { --focus-x: 62%; --focus-y: 40% }
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  /* 寬銀幕保留敬酒的上緣、送客的下緣。迎娶封面對齊影片首格。 */
+  #door { --focus-x: clamp(100%,calc(50% - 21.333svh),0px); --focus-y: 20% }
+  #seat { --focus-y: 20% }
+  #toast { --focus-y: 0% }
+  #bye { --focus-y: 100% }
+}
 #film h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 
 /* 標語、段落名、控制項都在下方白底，標語與段落名之間留出乾淨空白給紅線走。 */
@@ -286,10 +331,13 @@ footer .v12-wrap > span { color: var(--muted) }
   .mast .brand { font-size: clamp(17px,5vw,20px); letter-spacing: .12em }
   .mast .cta { padding-inline: 12px }
   #stage {
-    height: 100vh; height: 100svh; min-height: 600px;
-    padding: var(--mast) 0 0;
+    /* 扣除舊首屏的頁首與影片，保留白底餘高，含不足 600px 的橫式視窗。 */
+    --previous-film: max(260px,min(60svh,calc(100svh - var(--mast) - 246px)));
+    height: calc(100vh + 246px);
+    height: calc(100svh + max(600px,100svh) - var(--mast) - var(--previous-film));
     grid-template-columns: var(--edge) minmax(0,1fr) var(--edge);
-    grid-template-rows: minmax(260px,min(60svh,calc(100svh - var(--mast) - 246px))) auto auto auto minmax(auto,1fr);
+    grid-template-rows: 100vh auto auto auto minmax(auto,1fr);
+    grid-template-rows: 100svh auto auto auto minmax(auto,1fr);
     align-items: start;
     align-content: start;
   }

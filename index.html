@@ -14,17 +14,20 @@
   <link rel="stylesheet" href="tower.css">
   <link rel="stylesheet" href="white.css">
   <link rel="stylesheet" href="thread.css">
+  <link rel="stylesheet" href="story.css">
+  <link rel="stylesheet" href="glyphs.css">
+  <script defer src="story.js"></script>
   <script defer src="film.js"></script>
 </head>
 <body id="top">
 <header class="mast">
   <a class="brand" href="#top">紅線囍事</a>
-  <nav><a href="#services">服務與價格</a><a class="cta" href="#ask">問問檔期</a></nav>
+  <nav><a href="#select">服務方案</a><a class="cta" href="#ask">問問檔期</a></nav>
 </header>
 <main>
 <section id="road" data-play="auto" aria-label="婚禮">
   <div id="stage">
-    <h1 class="opening">婚禮企劃<br>當天統籌・主持</h1>
+    <h1 class="opening"><small>婚禮企劃・當天統籌・主持</small>把時間留給彼此</h1>
     <div id="film">
       <article id="door">
         <picture>
@@ -57,16 +60,58 @@
     </div>
     <div class="controls">
       <button id="pause" type="button">暫停</button>
-      <a class="down" href="#services">往下滑</a>
+      <a class="down" href="#services">看婚禮故事</a>
     </div>
-    <p class="credit">影像為概念示意</p>
+    <p class="credit">AI 影像・概念示意</p>
   </div>
 </section>
 <section id="services" class="menu-section" aria-labelledby="services-title">
   <div class="menu-wrap">
-    <div class="menu-head">
-      <h2 id="services-title">婚禮的事，<span class="menu-title-tail">放心交給我們</span></h2>
-      <p>點選想交給我們的，看看適合哪個方案。</p>
+    <section class="vow" aria-labelledby="vow-title">
+      <div class="verse">
+        <p class="folio">婚禮手記　／　情境示範</p>
+        <h2 id="vow-title">留一點時間，<br>給那個不想放開的擁抱。</h2>
+        <div class="scenes" role="group" aria-label="選擇婚禮情境">
+          <button type="button" aria-pressed="true" aria-controls="farewell">儀式後</button>
+          <button type="button" aria-pressed="false" aria-controls="dinner">進場前</button>
+        </div>
+        <span id="scene-status" class="v12-sr-only" role="status" aria-atomic="true"></span>
+        <div class="scene-copy">
+          <div id="farewell">
+            <p>儀式剛結束，兩個人躲到走廊，誰也沒說話，抱了好一會兒。</p>
+            <p>流程裡預留十分鐘。統籌先帶賓客入席，請攝影師站遠一點，讓你們好好待著。</p>
+            <a href="#select" data-service="當天統籌">選擇當天統籌</a>
+          </div>
+          <div id="dinner" aria-hidden="true">
+            <p>門打開前手心都是汗，牽起來才發現，對方也一樣。</p>
+            <p>彩排時一起走一趟，記住腳步。主持人等你們點頭，再請音控接上進場音樂。</p>
+            <a href="#select" data-service="婚禮主持">選擇婚禮主持</a>
+          </div>
+        </div>
+      </div>
+      <figure class="portrait">
+        <div class="stills">
+          <picture>
+            <img src="media/scene-1.webp" width="1200" height="1600" loading="lazy" decoding="async" fetchpriority="low"
+                 alt="兩人相擁，新郎輕吻新娘的額頭，新娘的手扶在他胸口，紅線從她的手臂向右飄出。">
+          </picture>
+          <template>
+            <picture aria-hidden="true">
+              <img src="media/scene-2.webp" width="1200" height="1600" decoding="async" fetchpriority="low"
+                   alt="新郎和新娘牽著手，側臉朝向彼此，紅線從交握的手向右延伸。">
+            </picture>
+          </template>
+          <div class="scene-error" hidden>
+            <span>圖片沒有載入</span>
+            <button type="button">再試一次</button>
+          </div>
+        </div>
+        <figcaption class="credit">AI 輔助繪製・概念示意</figcaption>
+      </figure>
+    </section>
+    <div class="menu-head" id="select">
+      <h2 id="services-title">想交給我們的事</h2>
+      <p>點選服務，看建議方案。<wbr>也可以先<a href="#ask">問問再決定</a>。</p>
     </div>
 
     <div class="menu-grid">
@@ -77,7 +122,7 @@
               <input type="checkbox" class="menu-input" value="婚禮籌備">
               <span class="menu-diamond" aria-hidden="true"></span>
               <span class="menu-name">婚禮籌備</span>
-              <span class="menu-desc">排好進度，陪你們確認每一個流程。</span>
+              <span class="menu-desc">排好進度，陪你們確認每一個流程。<span class="example"><span>把每個月要做的事排成一張表，標出何時要由你們決定。</span></span></span>
             </label>
           </li>
           <li class="menu-item">
@@ -85,7 +130,7 @@
               <input type="checkbox" class="menu-input" value="婚禮預算">
               <span class="menu-diamond" aria-hidden="true"></span>
               <span class="menu-name">婚禮預算</span>
-              <span class="menu-desc">先分配預算，再比價、追蹤支出。</span>
+              <span class="menu-desc">先分配預算，再比價、追蹤支出。<span class="example"><span>把場租、餐費與低消拆開，核對報價有沒有重複。</span></span></span>
             </label>
           </li>
           <li class="menu-item">
@@ -93,7 +138,7 @@
               <input type="checkbox" class="menu-input" value="喜酒安排">
               <span class="menu-diamond" aria-hidden="true"></span>
               <span class="menu-name">喜酒安排</span>
-              <span class="menu-desc">看宴會方案、試菜、排桌數。</span>
+              <span class="menu-desc">看宴會方案、試菜、排桌數。<span class="example"><span>先標出長輩與兒童座位，再和宴會廳走一次上菜動線。</span></span></span>
             </label>
           </li>
           <li class="menu-item">
@@ -101,7 +146,7 @@
               <input type="checkbox" class="menu-input" value="專車接送">
               <span class="menu-diamond" aria-hidden="true"></span>
               <span class="menu-name">專車接送</span>
-              <span class="menu-desc">聯繫車隊，安排接送時間和地點。</span>
+              <span class="menu-desc">聯繫車隊，安排接送時間和地點。<span class="example"><span>備好每車名單和聯絡窗口，晚到的親友也找得到人。</span></span></span>
             </label>
           </li>
           <li class="menu-item">
@@ -109,7 +154,7 @@
               <input type="checkbox" class="menu-input" value="造型與禮服">
               <span class="menu-diamond" aria-hidden="true"></span>
               <span class="menu-name">造型與禮服</span>
-              <span class="menu-desc">推薦化妝團隊，安排試妝和試穿。</span>
+              <span class="menu-desc">推薦化妝團隊，安排試妝和試穿。<span class="example"><span>把換裝時間排進流程，讓造型師知道下一次進場的時間。</span></span></span>
             </label>
           </li>
           <li class="menu-item">
@@ -117,7 +162,7 @@
               <input type="checkbox" class="menu-input" value="當天統籌">
               <span class="menu-diamond" aria-hidden="true"></span>
               <span class="menu-name">當天統籌</span>
-              <span class="menu-desc">帶彩排、控時間、協調所有廠商。</span>
+              <span class="menu-desc">帶彩排、控時間、協調所有廠商。<span class="example"><span>用一張場控表對齊音控、外場和攝影師的進場訊號。</span></span></span>
             </label>
           </li>
           <li class="menu-item">
@@ -125,7 +170,7 @@
               <input type="checkbox" class="menu-input" value="婚禮主持">
               <span class="menu-diamond" aria-hidden="true"></span>
               <span class="menu-name">婚禮主持</span>
-              <span class="menu-desc">寫主持稿，掌握台上流程和氣氛。</span>
+              <span class="menu-desc">寫主持稿，掌握台上流程和氣氛。<span class="example"><span>先問清楚稱謂與不想公開的故事，再和你們對一次稿。</span></span></span>
             </label>
           </li>
         </ul>
@@ -139,7 +184,7 @@
         </a>
       </div>
 
-      <div id="plans" class="menu-plans" role="region" aria-label="方案與價格">
+      <div id="plans" class="menu-plans" role="region" aria-label="方案與估價方式">
         <p id="services-live" class="menu-sr-only" role="status" aria-live="polite"></p>
         <ul class="menu-plan-list" role="list">
           <li id="plan-host" class="menu-plan" data-plan="host" data-recommended="false">
@@ -148,7 +193,7 @@
                 <h3>婚禮主持</h3>
                 <span class="menu-plan-badge" aria-hidden="true">適合你們</span>
               </span>
-              <span class="menu-plan-price">NT$ XX,XXX</span>
+              <span class="menu-plan-price">依需求估價</span>
             </div>
             <dl class="menu-plan-meta">
               <div class="menu-plan-row">
@@ -167,7 +212,7 @@
                 <h3>統籌與主持</h3>
                 <span class="menu-plan-badge" aria-hidden="true">適合你們</span>
               </span>
-              <span class="menu-plan-price">NT$ XX,XXX</span>
+              <span class="menu-plan-price">依需求估價</span>
             </div>
             <dl class="menu-plan-meta">
               <div class="menu-plan-row">
@@ -186,7 +231,7 @@
                 <h3>全程籌備</h3>
                 <span class="menu-plan-badge" aria-hidden="true">適合你們</span>
               </span>
-              <span class="menu-plan-price">NT$ XX,XXX</span>
+              <span class="menu-plan-price">依需求估價</span>
             </div>
             <dl class="menu-plan-meta">
               <div class="menu-plan-row">
@@ -195,12 +240,12 @@
               </div>
               <div class="menu-plan-row">
                 <dt>包含什麼</dt>
-                <dd>七項全部</dd>
+                <dd>七項服務皆含</dd>
               </div>
             </dl>
           </li>
         </ul>
-        <small class="menu-plans-note">價格為示意，並非實際報價。宴席、車資、造型與禮服費用另計。</small>
+        <small class="menu-plans-note">方案為展示範例。費用依服務範圍與地點評估，宴席、車資與造型另計。</small>
       </div>
     </div>
   </div>
@@ -210,7 +255,7 @@
     <div class="ask-head">
       <div>
         <h2 id="ask-title" tabindex="-1">問問檔期</h2>
-        <p id="choice-hint">日期和地點還沒定也可以問。</p>
+        <p id="choice-hint">還沒定日期、地點或服務，也可以先聊聊。<br>示範不送出、不保留檔期。請勿填寫個資。</p>
       </div>
       <a hidden id="skip" href="#message">直接看草稿 <span aria-hidden="true">→</span></a>
     </div>
@@ -222,7 +267,7 @@
           <div class="dates">
             <button type="button" value="date" aria-pressed="false">有確定的日子</button>
             <button type="button" value="month" aria-pressed="false">大概哪個月</button>
-            <button type="button" value="open" aria-pressed="false">還在挑</button>
+            <button type="button" value="open" aria-pressed="false">尚未確定</button>
           </div>
 
           <div id="picker" class="picker" hidden>
@@ -262,8 +307,23 @@
           <label hidden id="place">城市或地區<input id="other" type="text" autocomplete="off" spellcheck="false"></label>
         </fieldset>
 
+        <fieldset class="range" id="guest">
+          <legend><span class="number">3</span>賓客人數<small>選填</small></legend>
+          <div class="topics"><button type="button" aria-pressed="false" data-line="賓客人數在 50 人以內。">50 人以下</button>
+            <button type="button" aria-pressed="false" data-line="賓客人數約 51–100 人。">51–100 人</button>
+            <button type="button" aria-pressed="false" data-line="賓客人數約 101–200 人。">101–200 人</button>
+            <button type="button" aria-pressed="false" data-line="賓客人數為 201 人以上。">201 人以上</button>
+            <button type="button" aria-pressed="false" data-line="賓客人數尚未確定。">尚未確定</button></div>
+        </fieldset>
+        <fieldset class="range" id="budget">
+          <legend><span class="number">4</span>婚顧服務預算<small>選填・新臺幣</small></legend>
+          <div class="topics"><button type="button" aria-pressed="false" data-line="婚顧服務預算在 3 萬以內。">3 萬以下</button>
+            <button type="button" aria-pressed="false" data-line="婚顧服務預算超過 3 萬至 6 萬。">超過 3 萬至 6 萬</button>
+            <button type="button" aria-pressed="false" data-line="婚顧服務預算超過 6 萬。">超過 6 萬</button>
+            <button type="button" aria-pressed="false" data-line="婚顧服務預算尚未確定。">尚未確定</button></div>
+        </fieldset>
         <fieldset id="extras">
-          <legend><span class="number">3</span>還想問什麼？</legend>
+          <legend><span class="number">5</span>還想問什麼？</legend>
           <div class="topics">
             <button type="button" id="ask-day" aria-pressed="false" data-line="只要當天統籌可以嗎？">當天統籌</button>
             <button type="button" id="ask-travel" aria-pressed="false" data-line="交通費怎麼算？">交通費</button>
@@ -272,7 +332,7 @@
           </div>
           <div id="selected-services" class="ask-services">
             <div id="selected-services-list" class="ask-services-list" hidden></div>
-            <a id="add-services-link" class="ask-services-link" href="#services">加選其他服務</a>
+            <a id="add-services-link" class="ask-services-link" href="#select">回去加選服務</a>
           </div>
         </fieldset>
       </div>
@@ -287,7 +347,7 @@
 
         <div class="draft-box" id="draft-box">
           <div class="draft-mirror" id="draft-mirror" aria-hidden="true"></div>
-          <textarea id="draft" aria-describedby="copy-note" rows="4" data-test="draft" autocomplete="off" spellcheck="false">你好，想請問婚禮服務的檔期。</textarea>
+          <textarea id="draft" aria-describedby="copy-note" rows="4" data-test="draft" autocomplete="off" spellcheck="false">你好，想問問婚禮服務。</textarea>
         </div>
 
         <div id="editing" hidden>
@@ -299,13 +359,29 @@
         </div>
         <button id="undo" type="button" hidden>還原我的草稿</button>
 
-        <button hidden class="primary" type="button" aria-describedby="copy-note" data-test="copy">複製訊息</button>
+        <button hidden class="primary" type="button" aria-describedby="copy-note" data-test="copy">複製草稿</button>
         <div id="copy-note" class="copy-guide">
-          <span>複製後，貼到 LINE 傳給我們</span>
-          <span class="line-id">LINE ID 待補</span>
+          <span>LINE 示範僅供複製，未連接商家帳號。</span>
         </div>
         <p role="status" aria-live="polite" data-test="copy-status"></p>
 
+        <details id="handoff">
+          <summary>預覽 Google 表單欄位</summary>
+          <p>僅在這裡核對欄位。請使用範例，不必留下個資。</p>
+          <label>想先了解什麼？（必填）
+            <select id="purpose" required>
+              <option value="">請選擇</option><option>還不確定，想聽建議</option><option>服務與費用</option><option>婚期與檔期</option>
+            </select>
+          </label>
+          <label>回覆方式（必填）
+            <select id="reply" required>
+              <option value="">請選擇</option><option>LINE</option><option>Email</option>
+            </select>
+          </label>
+          <p id="example-contact"></p>
+          <button type="button" id="check-form">核對詢問內容</button>
+          <div id="form-result" role="status"></div>
+        </details>
         <span class="seal" aria-hidden="true">囍</span>
         <div class="draft-actions">
           <a hidden href="#ask" id="revise">調整選項</a>
@@ -330,7 +406,7 @@
 <a href="#message" data-question="ask-venue">問問如何分工</a></details>
 </section>
 </main>
-<footer><div class="v12-wrap"><a class="brand" href="#top">紅線囍事</a><span>示範頁。影像為概念示意，不是實際婚禮紀錄。</span></div></footer>
+<footer><div class="v12-wrap"><a class="brand" href="#top">紅線囍事</a><span>概念展示・影像與故事均為示意，未開放預約。</span></div></footer>
 </body>
 </html>
 

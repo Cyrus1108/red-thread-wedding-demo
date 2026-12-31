@@ -1,0 +1,104 @@
+/* The same thread continues through the ceremony notes and invitation. */
+.opening {font-size:clamp(31px,3.25vw,51px);letter-spacing:.09em}
+.opening small {display:block;font:500 clamp(15px,1.28vw,20px)/1.65 var(--serif);letter-spacing:.16em;color:var(--muted);margin-bottom:.38em}
+#select {scroll-margin-top:26px}
+.vow {display:grid;grid-template-columns:50% minmax(0,1fr);align-items:center;gap:3%;padding:clamp(22px,5svh,52px) 0 clamp(42px,6svh,64px);border-bottom:var(--rule);margin-bottom:clamp(32px,4vw,64px)}
+.folio {color:var(--red);letter-spacing:.24em;font:500 14px/1.7 var(--sans)}
+.vow h2 {font:500 clamp(26px,3.04vw,44px)/1.58 var(--serif);letter-spacing:.055em;margin:.52em 0 .62em; text-wrap:balance}
+.portrait {position:relative;width:min(100%,52svh,477px);margin:0;justify-self:end}
+.portrait .credit {position:absolute;right:0;top:100%;margin:8px 0 0}
+.stills {position:relative;aspect-ratio:3/4;container-type:inline-size}
+/* Let the moving thread pass behind the faces on the wide layout. */
+@media(min-width:961px) {
+  .stills {background:radial-gradient(ellipse 46% 39% at 48% 39%,var(--cream) 79%,transparent)}
+}
+/* Both drawings exit at 980/1600. Keep one shared thread through the dissolve.
+   The paper-coloured edging separates it from the moving thread at crossings. */
+#services {overflow-x:clip}
+.stills::after {
+  content:"";position:absolute;pointer-events:none;left:calc(100% - .5px);top:61.25%;
+  box-sizing:content-box;width:50vw;height:max(1px,.44cqw);
+  background:var(--red);background-clip:content-box;border-block:2px solid var(--cream);
+  transform-origin:left center;transform:translateY(-50%) skewY(-12deg);
+}
+.stills picture,.stills img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stills picture[aria-hidden=true] {opacity:0}
+.stills[data-empty] picture,.stills[data-empty]::after {visibility:hidden;transition:none}
+.scene-error:not([hidden]) {position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:16px/1.8 var(--sans);color:var(--muted)}
+.scene-error button {font:inherit;color:var(--red);background:transparent;border:0;min-height:46px;text-decoration:underline;text-underline-offset:.34em}
+.scene-copy {display:grid}
+.scene-copy>div {grid-area:1/1}
+.verse [aria-hidden=true] {visibility:hidden}
+.scenes:not([data-ready]),.scenes:not([data-ready]) ~ .scene-copy a {visibility:hidden}
+.scenes {display:flex;gap:26px;margin-bottom:17px;border-bottom:var(--rule)}
+.scenes button {font:500 17px var(--serif);letter-spacing:.12em;min-height:46px;padding:0 .16em;border:0;background:transparent;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.scenes [aria-pressed=true] {border-bottom-color:var(--red);color:var(--red)}
+.verse div p {font:16px/1.95 var(--sans);letter-spacing:.045em;color:var(--muted);margin-bottom:.52em;text-wrap:pretty}
+.verse a,.menu-head p a {color:var(--red);text-decoration:underline;text-underline-offset:.34em}
+.verse a {display:inline-flex;align-items:center;min-height:46px;letter-spacing:.08em;font-weight:600}
+.verse a:after {content:"↓";margin-left:12px}
+.menu-list {grid-template-rows:repeat(7,auto)}
+.menu-row {align-content:center}
+.example {display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;color:var(--wine);font-size:15px;line-height:1.72}
+.example span {overflow:hidden;min-height:0}
+.example span:before {content:"";display:block;height:7px}
+.menu-row:has(input:checked) .example {grid-template-rows:1fr;visibility:visible;opacity:1}
+.menu-plan-price {font:500 16px var(--serif);letter-spacing:.06em}
+#ask #choices legend small {color:var(--muted);font:14px var(--sans);margin-left:14px}
+#ask #choices .range button {min-height:45px;font:16px/1.5 var(--sans)}
+#handoff {border-block:var(--rule);margin-block:18px 8px;color:var(--ink);font:15px/1.8 var(--sans)}
+#handoff summary {cursor:pointer;padding-block:13px;font:500 17px/1.6 var(--serif);color:var(--wine)}
+#handoff label {display:block;margin:12px 0}
+#handoff select, #handoff button {box-sizing:border-box;display:block;width:100%;border:1px solid #bb9c96;background:white;color:var(--ink);border-radius:0;padding:.7em;font:16px var(--sans);margin-top:6px}
+#handoff button {margin:14px 0;color:var(--red);border-color:currentColor;background:none}
+#handoff button:hover {background:var(--tint)}
+#form-result {overflow-wrap:anywhere;scroll-margin-block:16px}
+#form-result strong {color:var(--wine)}
+#form-result dl {display:grid;grid-template-columns:auto 1fr;gap:8px 18px}
+#form-result dt {color:var(--muted)}
+#form-result dd {margin:0;white-space:pre-line}
+#ask .seal {visibility:hidden}
+#message:has(.copied) .seal {visibility:visible}
+@media (prefers-reduced-motion:no-preference) {
+  .example {transition:grid-template-rows .23s var(--ease),opacity .2s ease,visibility .23s}
+  /* Symmetric curves keep the ink visible and pass quickly through the overlap. */
+  .stills picture {transition:opacity .45s cubic-bezier(.75,0,.25,1)}
+  .scene-copy>div:not([aria-hidden=true]), #handoff[open]>*:not(summary),#picker:not([hidden]) {animation:unfold .28s var(--ease)}
+  @keyframes unfold {from {opacity:0;transform:translateY(-5px)}to {opacity:1;transform:none}}
+}
+@media(max-width:960px),(max-aspect-ratio:1/1) {
+  .opening {font-size:clamp(27px,7.8vw,36px)}
+  .opening small {font-size:15px;letter-spacing:.1em}
+}
+@media(max-width:800px) {
+  #services.menu-section {padding-block-start:4px}
+  .vow {grid-template-columns:minmax(0,1fr);gap:18px;padding:0 0 28px}
+  .portrait {grid-row:1;width:min(100%,clamp(247.5px,31svh,270px));justify-self:center}
+  .portrait .credit {position:static;justify-self:end;text-align:right}
+  .vow h2 {font-size:clamp(21px,6.85vw,34px);letter-spacing:.02em}
+  .verse div p {letter-spacing:.02em}
+  .menu-head h2 {font-size:clamp(26px,7.2vw,36px)}
+  .menu-head p {text-wrap:pretty}
+  .menu-head p wbr {display:block;content:""}
+  #ask #choice-hint {letter-spacing:0;font-size:15px}
+  #ask .card {padding-inline:0}
+  #ask #choices {padding-bottom:8px}
+  #ask #choices .range .topics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #ask #choices .range button {padding-inline:2px;font-size:15px}
+  #ask #choices legend {font-size:20px}
+}
+@media(max-width:380px) {
+  #ask h2 {font-size:27px}
+  #ask #skip {font-size:14px}
+  #ask #message {padding:24px 16px}
+  #ask #choices .range button {font-size:14px}
+  .menu-plan-top {flex-wrap:wrap}
+  .menu-plan-price {font-size:14px}
+}
+@media(max-width:520px) and (prefers-reduced-motion:reduce),(max-width:520px) and (scripting:none) {
+  #road:not(.live) #stage {grid-template-columns:1fr;gap:8px}
+  #road:not(.live) .controls {grid-column:1;grid-row:2;justify-content:start}
+  #road:not(.live) #film {grid-row:3}
+  #road:not(.live) .credit {grid-row:4}
+}
+@media (scripting:none) {.scenes,#handoff,.verse a {display:none}}
